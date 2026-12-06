@@ -1,0 +1,75 @@
+{
+  "data": {
+    "wan": {
+      "uptime": 0,
+      "status": "notracking",
+      "running": false,
+      "offline": 0,
+      "score": 0,
+      "lost": 0,
+      "turn": 0,
+      "up": false,
+      "track_ip": [],
+      "online": 0,
+      "age": 0,
+      "enabled": false
+    },
+    "mob1s2a1": {
+      "uptime": 0,
+      "status": "notracking",
+      "running": false,
+      "offline": 0,
+      "score": 0,
+      "lost": 0,
+      "turn": 0,
+      "up": false,
+      "track_ip": [],
+      "online": 0,
+      "age": 0,
+      "enabled": false
+    },
+    "Mull_BCN": {
+      "uptime": 0,
+      "status": "notracking",
+      "running": false,
+      "offline": 0,
+      "score": 0,
+      "lost": 0,
+      "turn": 0,
+      "up": false,
+      "track_ip": [],
+      "online": 0,
+      "age": 0,
+      "enabled": false
+    },
+    "Mull_OSL": {
+      "uptime": 0,
+      "status": "notracking",
+      "running": false,
+      "offline": 0,
+      "score": 0,
+      "lost": 0,
+      "turn": 0,
+      "up": false,
+      "track_ip": [],
+      "online": 0,
+      "age": 0,
+      "enabled": false
+    },
+    "mob1s1a1": {
+      "uptime": 0,
+      "status": "notracking",
+      "running": false,
+      "offline": 0,
+      "score": 0,
+      "lost": 0,
+      "turn": 0,
+      "up": false,
+      "track_ip": [],
+      "online": 0,
+      "age": 0,
+      "enabled": false
+    }
+  },
+  "success": true
+}

@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "version": "1.102.2",
+      "status": "1",
+      "url": "",
+      "message": [],
+      "peers": {
+        "online": "5",
+        "total": "6"
+      },
+      "ip": [
+        "100.64.0.1",
+        "<ipv6>"
+      ],
+      "ram_usage": {
+        "total": "251940864",
+        "used": "34918400"
+      }
+    }
+  ],
+  "success": true
+}

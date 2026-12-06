@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "is_counter": "0",
+      "block_type": "4pin",
+      "bi_dir": "0",
+      "invert_input": "0",
+      "type": "gpio",
+      "block_pins": [
+        3
+      ],
+      "block_index": 0,
+      "id": "din1",
+      "hr_state": "Low level",
+      "counter_support": "1",
+      "direction": "in",
+      "io_name": "Input",
+      "io_param": "g0",
+      "value": "0"
+    },
+    {
+      "io_name": "Output",
+      "io_param": "g1",
+      "block_type": "4pin",
+      "block_pins": [
+        4
+      ],
+      "block_index": 0,
+      "id": "dout1",
+      "type": "gpio",
+      "direction": "out",
+      "bi_dir": "0",
+      "hr_state": "Low level",
+      "value": "0"
+    }
+  ],
+  "success": true
+}

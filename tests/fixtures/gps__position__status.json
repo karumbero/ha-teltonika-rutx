@@ -1,0 +1,15 @@
+{
+  "data": {
+    "utc_timestamp": "1796566583",
+    "satellites": "5",
+    "angle": "82",
+    "speed": "0",
+    "longitude": "<redactado>",
+    "latitude": "<redactado>",
+    "altitude": "8.6",
+    "accuracy": "1.1",
+    "fix_status": "1",
+    "timestamp": "1796570183"
+  },
+  "success": true
+}

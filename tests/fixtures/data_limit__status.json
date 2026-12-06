@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "interface": "mob1s1a1",
+      "id": "mob1s1a1",
+      "enabled": "0"
+    },
+    {
+      "interface": "mob1s2a1",
+      "id": "mob1s2a1",
+      "enabled": "0"
+    }
+  ],
+  "success": true
+}

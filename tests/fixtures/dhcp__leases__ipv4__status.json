@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "interface": "lan",
+      "hostname": "<redactado>",
+      "ipaddr": "192.168.10.122",
+      "macaddr": "<redactado>",
+      "expires": 39946
+    },
+    {
+      "interface": "lan",
+      "hostname": "<redactado>",
+      "ipaddr": "192.168.10.174",
+      "macaddr": "<redactado>",
+      "expires": 40606
+    },
+    {
+      "interface": "lan",
+      "hostname": "<redactado>",
+      "ipaddr": "192.168.10.142",
+      "macaddr": "<redactado>",
+      "expires": 36595
+    },
+    {
+      "interface": "lan",
+      "hostname": "<redactado>",
+      "ipaddr": "192.168.10.243",
+      "macaddr": "<redactado>",
+      "expires": 36595
+    }
+  ],
+  "success": true
+}

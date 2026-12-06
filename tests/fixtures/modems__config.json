@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      ".type": "modem",
+      "flight_mode": "0",
+      "builtin": true,
+      "modem": "3-1",
+      "primary": true,
+      "id": "cfg0403f7"
+    }
+  ],
+  "success": true
+}

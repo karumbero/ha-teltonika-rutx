@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      ".type": "interface",
+      "public_key": "<redactado>",
+      "listen_port": "51820",
+      "private_key:set": "<redactado>",
+      "addresses": [
+        "<redactado>"
+      ],
+      "id": "Mull_BCN",
+      "enabled": "1",
+      "dns": [
+        "10.64.0.1"
+      ]
+    },
+    {
+      ".type": "interface",
+      "public_key": "<redactado>",
+      "listen_port": "51820",
+      "private_key:set": "<redactado>",
+      "addresses": [
+        "<redactado>"
+      ],
+      "id": "Mull_OSL",
+      "enabled": "0",
+      "dns": [
+        "10.64.0.1"
+      ]
+    }
+  ],
+  "success": true
+}

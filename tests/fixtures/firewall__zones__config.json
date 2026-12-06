@@ -1,0 +1,99 @@
+{
+  "data": [
+    {
+      ".type": "zone",
+      "network": [
+        "lan"
+      ],
+      "out": [
+        "wan",
+        "tailscale",
+        "wireguard"
+      ],
+      "output": "ACCEPT",
+      "name": "lan",
+      "forward": "ACCEPT",
+      "mtu_fix": "0",
+      "masq6": "0",
+      "in": [
+        "tailscale",
+        "wireguard"
+      ],
+      "input": "ACCEPT",
+      "log": "0",
+      "conntrack": "0",
+      "masq": "1",
+      "id": "2"
+    },
+    {
+      ".type": "zone",
+      "network": [
+        "wan",
+        "wan6",
+        "mob1s1a1",
+        "mob1s2a1"
+      ],
+      "input": "REJECT",
+      "output": "ACCEPT",
+      "name": "wan",
+      "forward": "REJECT",
+      "mtu_fix": "1",
+      "masq6": "0",
+      "in": [
+        "lan",
+        "tailscale"
+      ],
+      "log": "0",
+      "conntrack": "0",
+      "masq": "1",
+      "id": "3"
+    },
+    {
+      ".type": "zone",
+      "input": "ACCEPT",
+      "output": "ACCEPT",
+      "name": "tailscale",
+      "forward": "REJECT",
+      "masq": "1",
+      "mtu_fix": "0",
+      "id": "25",
+      "in": [
+        "lan"
+      ],
+      "out": [
+        "lan",
+        "wan"
+      ],
+      "masq6": "0",
+      "log": "0",
+      "device": [
+        "tailscale0"
+      ],
+      "conntrack": "0"
+    },
+    {
+      ".type": "zone",
+      "network": [
+        "Mull_BCN",
+        "Mull_OSL"
+      ],
+      "out": [
+        "lan"
+      ],
+      "output": "ACCEPT",
+      "name": "wireguard",
+      "forward": "REJECT",
+      "mtu_fix": "1",
+      "masq6": "0",
+      "in": [
+        "lan"
+      ],
+      "input": "REJECT",
+      "log": "0",
+      "conntrack": "0",
+      "masq": "1",
+      "id": "30"
+    }
+  ],
+  "success": true
+}

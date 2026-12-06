@@ -1,0 +1,26 @@
+{
+  "data": {
+    "uptime": "01h 51m 35s",
+    "load": {
+      "min15": 0.02050812542915999,
+      "min5": 0.07226672770275426,
+      "min1": 0.030762188143739988
+    },
+    "memory": {
+      "ram_used": 170.54,
+      "ram_free": 69.72,
+      "ram_total": 240.26,
+      "flash_percentage": 7.5,
+      "flash_free": 75.51,
+      "flash_total": 81.64,
+      "flash_used": 6.12,
+      "ram_percentage": 70.98,
+      "ram_shared": 0.97,
+      "ram_buffered": 0.05
+    },
+    "uptime_seconds": 6695,
+    "loadavg": 0.012422360248447204,
+    "localtime": 1796566551
+  },
+  "success": true
+}

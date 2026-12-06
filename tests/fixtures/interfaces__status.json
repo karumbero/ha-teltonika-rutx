@@ -1,0 +1,501 @@
+{
+  "data": [
+    {
+      "interface": "Mull_BCN",
+      "desc": "Unmanaged",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 18359288,
+      "subdevices": [],
+      "rx_bytes": 14543412,
+      "tx_packets": 40884,
+      "rx_packets": 38170,
+      "dnsaddrs": [
+        "10.64.0.1"
+      ],
+      "gwaddr": "0.0.0.0",
+      "mwan_enabled": "0",
+      "ipv6-address": [],
+      "name": "Mull_BCN",
+      "up": true,
+      "uptime": 6609,
+      "l3_device": "Mull_BCN",
+      "macaddr": "<redactado>",
+      "dns-server": [
+        "10.64.0.1"
+      ],
+      "ipv6-prefix-assignment": [],
+      "pending": false,
+      "ipv6-prefix": [],
+      "main": "1",
+      "dynamic": false,
+      "neighbors": [],
+      "autostart": true,
+      "updated": [
+        "addresses",
+        "routes"
+      ],
+      "dns_metric": 0,
+      "is_up": true,
+      "dns-search": [],
+      "proto": "wireguard",
+      "ip6addrs": [],
+      "ipaddrs": [
+        "10.0.0.3/32"
+      ],
+      "network_type": "wired",
+      "metric": 0,
+      "type": "ethernet",
+      "ifname": "Mull_BCN",
+      "delegation": true,
+      "id": "Mull_BCN",
+      "ipv4-address": [
+        {
+          "mask": 32,
+          "address": "<redactado>"
+        }
+      ],
+      "data": [],
+      "inactive": {
+        "dns-search": [],
+        "route": [],
+        "ipv6-address": [],
+        "ipv4-address": [],
+        "dns-server": [],
+        "neighbors": []
+      },
+      "route": [
+        {
+          "mask": 0,
+          "target": "0.0.0.0",
+          "nexthop": "0.0.0.0",
+          "source": "0.0.0.0/0"
+        }
+      ],
+      "available": true,
+      "bondable": "0"
+    },
+    {
+      "uptime": 0,
+      "desc": "Unmanaged",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 0,
+      "subdevices": [],
+      "metric": 0,
+      "tx_packets": 0,
+      "rx_packets": 0,
+      "dnsaddrs": [],
+      "bondable": "0",
+      "proto": "none",
+      "ip6addrs": [],
+      "ipaddrs": [],
+      "name": "Mull_OSL",
+      "type": "ethernet",
+      "id": "Mull_OSL",
+      "rx_bytes": 0,
+      "ifname": "uci",
+      "mwan_enabled": "0",
+      "network_type": "wired",
+      "interface": "Mull_OSL"
+    },
+    {
+      "interface": "lan",
+      "desc": "Static address",
+      "typename": "Bridge",
+      "tx_bytes": 3117463,
+      "subdevices": [],
+      "rx_bytes": 9832984,
+      "tx_packets": 26275,
+      "rx_packets": 26884,
+      "device": "br-lan",
+      "dnsaddrs": [],
+      "bondable": "0",
+      "mwan_enabled": 0,
+      "ipv6-address": [],
+      "name": "lan",
+      "up": true,
+      "uptime": 6611,
+      "l3_device": "br-lan",
+      "macaddr": "<redactado>",
+      "dns-server": [],
+      "ipv6-prefix-assignment": [
+        {
+          "mask": 60,
+          "address": "<redactado>",
+          "local-address": {
+            "mask": 60,
+            "address": "<redactado>"
+          }
+        }
+      ],
+      "pending": false,
+      "ipv6-prefix": [],
+      "dynamic": false,
+      "neighbors": [],
+      "autostart": true,
+      "updated": [
+        "addresses"
+      ],
+      "dns_metric": 0,
+      "delegation": true,
+      "dns-search": [],
+      "proto": "static",
+      "ip6addrs": [
+        "<ipv6>/60"
+      ],
+      "ipaddrs": [
+        "192.168.10.1/24"
+      ],
+      "network_type": "bridge",
+      "metric": 0,
+      "type": "bridge",
+      "is_up": true,
+      "ifname": "br-lan",
+      "id": "lan",
+      "ipv4-address": [
+        {
+          "mask": 24,
+          "address": "<redactado>"
+        }
+      ],
+      "data": [],
+      "inactive": {
+        "dns-search": [],
+        "route": [],
+        "ipv6-address": [],
+        "ipv4-address": [],
+        "dns-server": [],
+        "neighbors": []
+      },
+      "route": [],
+      "available": true,
+      "area_type": "lan"
+    },
+    {
+      "interface": "loopback",
+      "desc": "Static address",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 105863,
+      "subdevices": [],
+      "rx_bytes": 105863,
+      "tx_packets": 1115,
+      "rx_packets": 1115,
+      "device": "lo",
+      "dnsaddrs": [],
+      "bondable": "0",
+      "mwan_enabled": 0,
+      "ipv6-address": [],
+      "name": "loopback",
+      "up": true,
+      "uptime": 6611,
+      "l3_device": "lo",
+      "macaddr": "<redactado>",
+      "dns-server": [],
+      "ipv6-prefix-assignment": [],
+      "pending": false,
+      "ipv6-prefix": [],
+      "dynamic": false,
+      "neighbors": [],
+      "autostart": true,
+      "updated": [
+        "addresses",
+        "routes"
+      ],
+      "dns_metric": 0,
+      "delegation": true,
+      "dns-search": [],
+      "proto": "static",
+      "ip6addrs": [],
+      "ipaddrs": [
+        "127.0.0.1/8"
+      ],
+      "network_type": "wired",
+      "metric": 0,
+      "type": "ethernet",
+      "is_up": true,
+      "ifname": "lo",
+      "id": "loopback",
+      "ipv4-address": [
+        {
+          "mask": 8,
+          "address": "<redactado>"
+        }
+      ],
+      "data": [],
+      "inactive": {
+        "dns-search": [],
+        "route": [
+          {
+            "mask": 32,
+            "source": "0.0.0.0/0",
+            "target": "0.0.0.0",
+            "type": 1,
+            "nexthop": "0.0.0.0"
+          }
+        ],
+        "ipv6-address": [],
+        "ipv4-address": [],
+        "dns-server": [],
+        "neighbors": []
+      },
+      "route": [],
+      "available": true,
+      "area_type": "lan"
+    },
+    {
+      "interface": "mob1s1a1",
+      "desc": "WWAN Cellular",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 7198992330,
+      "available": true,
+      "rx_bytes": 88339169388,
+      "tx_packets": 40895,
+      "rx_packets": 0,
+      "ifname": "wwan0",
+      "bondable": "1",
+      "mwan_enabled": "0",
+      "apn": "internetmas",
+      "ipv6-address": [],
+      "name": "mob1s1a1",
+      "up": true,
+      "dnsaddrs": [],
+      "data": {
+        "pdp": "1",
+        "method": "nat",
+        "static_mobile": true,
+        "pdh_4": "-1028167056",
+        "cid_4": "21"
+      },
+      "metric": 3,
+      "l3_device": "wwan0",
+      "macaddr": "<redactado>",
+      "dns-server": [],
+      "ipv6-prefix-assignment": [],
+      "pending": false,
+      "ipv6-prefix": [],
+      "network_type": "mobile",
+      "area_type": "wan",
+      "dynamic": false,
+      "neighbors": [],
+      "autostart": true,
+      "updated": [
+        "data"
+      ],
+      "dns_metric": 0,
+      "is_up": true,
+      "dns-search": [],
+      "inactive": {
+        "dns-search": [],
+        "route": [],
+        "ipv6-address": [],
+        "ipv4-address": [],
+        "dns-server": [],
+        "neighbors": []
+      },
+      "ip6addrs": [],
+      "ipaddrs": [
+        "10.0.0.2/32"
+      ],
+      "modem_name": "Internal modem",
+      "modem_id": "3-1",
+      "type": "ethernet",
+      "sim": "1",
+      "modem": "3-1",
+      "id": "mob1s1a1",
+      "delegation": true,
+      "ipv4-address": [],
+      "proto": "wwan",
+      "subdevices": [],
+      "uptime": 6588,
+      "route": []
+    },
+    {
+      "interface": "mob1s1a1_4",
+      "desc": "DHCP client",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 19504924,
+      "subdevices": [],
+      "rx_bytes": 15615310,
+      "tx_packets": 40891,
+      "rx_packets": 38219,
+      "device": "qmimux0",
+      "dnsaddrs": [
+        "x.x.x.x",
+        "x.x.x.x"
+      ],
+      "gwaddr": "0.0.0.0",
+      "mwan_enabled": 0,
+      "ipv6-address": [],
+      "name": "mob1s1a1_4",
+      "up": true,
+      "uptime": 6587,
+      "l3_device": "qmimux0",
+      "macaddr": "<redactado>",
+      "dns-server": [
+        "x.x.x.x",
+        "x.x.x.x"
+      ],
+      "ipv6-prefix-assignment": [],
+      "pending": false,
+      "ipv6-prefix": [],
+      "dynamic": true,
+      "neighbors": [],
+      "autostart": true,
+      "network_type": "-",
+      "dns_metric": 0,
+      "is_up": true,
+      "dns-search": [],
+      "proto": "dhcp",
+      "ip6addrs": [],
+      "ipaddrs": [
+        "10.0.0.2/32"
+      ],
+      "metric": 3,
+      "ifname": "qmimux0",
+      "type": "ethernet",
+      "is_dynamic": true,
+      "delegation": true,
+      "id": "mob1s1a1_4",
+      "ipv4-address": [
+        {
+          "mask": 32,
+          "address": "<redactado>"
+        }
+      ],
+      "data": {
+        "leasetime": 7200,
+        "modem": "3-1",
+        "sim": "1",
+        "zone": "wan",
+        "hostname": "<redactado>"
+      },
+      "inactive": {
+        "dns-search": [],
+        "route": [],
+        "ipv6-address": [],
+        "ipv4-address": [],
+        "dns-server": [],
+        "neighbors": []
+      },
+      "route": [
+        {
+          "mask": 0,
+          "target": "0.0.0.0",
+          "nexthop": "0.0.0.0",
+          "table": 200,
+          "metric": 1,
+          "type": 1,
+          "source": "0.0.0.0/0"
+        },
+        {
+          "mask": 0,
+          "target": "0.0.0.0",
+          "nexthop": "0.0.0.0",
+          "source": "10.0.0.2/32"
+        }
+      ],
+      "available": true,
+      "bondable": "0"
+    },
+    {
+      "interface": "mob1s2a1",
+      "area_type": "wan",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 2452499438,
+      "available": true,
+      "rx_bytes": 67258130737,
+      "tx_packets": 0,
+      "rx_packets": 0,
+      "dnsaddrs": [],
+      "bondable": "1",
+      "mwan_enabled": "0",
+      "apn": "orangeworld",
+      "name": "mob1s2a1",
+      "up": false,
+      "data": [],
+      "macaddr": "<redactado>",
+      "sim": "2",
+      "pending": false,
+      "dynamic": false,
+      "autostart": false,
+      "proto": "wwan",
+      "ip6addrs": [],
+      "modem_name": "Internal modem",
+      "metric": 0,
+      "type": "ethernet",
+      "network_type": "mobile",
+      "uptime": 0,
+      "id": "mob1s2a1",
+      "subdevices": [],
+      "modem": "3-1",
+      "ipaddrs": [],
+      "ifname": "wwan-mob1s2a1",
+      "desc": "WWAN Cellular",
+      "modem_id": "3-1"
+    },
+    {
+      "uptime": 0,
+      "macaddr": "<redactado>",
+      "ifname": "eth1",
+      "metric": 0,
+      "area_type": "wan",
+      "mwan_enabled": "0",
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 0,
+      "subdevices": [],
+      "rx_bytes": 0,
+      "tx_packets": 0,
+      "rx_packets": 0,
+      "device": "eth1",
+      "dnsaddrs": [],
+      "bondable": "1",
+      "proto": "dhcp",
+      "ip6addrs": [],
+      "ipaddrs": [],
+      "name": "wan",
+      "network_type": "wired",
+      "type": "ethernet",
+      "interface": "wan",
+      "available": true,
+      "id": "wan",
+      "up": false,
+      "data": [],
+      "autostart": true,
+      "dynamic": false,
+      "desc": "DHCP client",
+      "pending": false
+    },
+    {
+      "uptime": 0,
+      "macaddr": "<redactado>",
+      "ifname": "eth1",
+      "metric": 0,
+      "area_type": "wan",
+      "mwan_enabled": 0,
+      "typename": "Ethernet Adapter",
+      "tx_bytes": 0,
+      "subdevices": [],
+      "rx_bytes": 0,
+      "tx_packets": 0,
+      "rx_packets": 0,
+      "device": "eth1",
+      "dnsaddrs": [],
+      "bondable": "0",
+      "proto": "dhcpv6",
+      "ip6addrs": [],
+      "ipaddrs": [],
+      "name": "wan6",
+      "network_type": "wired",
+      "type": "ethernet",
+      "interface": "wan6",
+      "available": true,
+      "id": "wan6",
+      "up": false,
+      "data": [],
+      "autostart": true,
+      "dynamic": false,
+      "desc": "Unknown",
+      "pending": false
+    }
+  ],
+  "success": true
+}

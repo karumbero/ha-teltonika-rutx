@@ -1,0 +1,61 @@
+{
+  "data": [
+    {
+      "macaddr": "<redactado>",
+      "pending": false,
+      "mode": "Master",
+      "country": "ES",
+      "autostart": true,
+      "hardware_id": {
+        "device_id": 0,
+        "subsystem_vendor_id": 0,
+        "subsystem_device_id": 0,
+        "vendor_id": 0
+      },
+      "channel": 9,
+      "noise": 0,
+      "txpower_offset": 0,
+      "name": "Qualcomm Atheros IPQ4019 802.11b/g/n Wireless Controller (radio0)",
+      "txpower": 20,
+      "band": "2.4GHz",
+      "disabled": false,
+      "phyname": "phy0",
+      "frequency": 2452,
+      "up": true,
+      "standard": "802.11b/g/n",
+      "quality_max": 70,
+      "id": "radio0",
+      "type": "nl80211",
+      "hardware_name": "Qualcomm Atheros IPQ4019"
+    },
+    {
+      "macaddr": "<redactado>",
+      "pending": false,
+      "mode": "Master",
+      "country": "ES",
+      "autostart": true,
+      "hardware_id": {
+        "device_id": 0,
+        "subsystem_vendor_id": 0,
+        "subsystem_device_id": 0,
+        "vendor_id": 0
+      },
+      "channel": 161,
+      "noise": 0,
+      "txpower_offset": 0,
+      "name": "Qualcomm Atheros IPQ4019 802.11ac/n Wireless Controller (radio1)",
+      "txpower": 13,
+      "band": "5GHz",
+      "disabled": false,
+      "phyname": "phy1",
+      "frequency": 5805,
+      "up": true,
+      "standard": "802.11ac/n",
+      "quality_max": 70,
+      "id": "radio1",
+      "type": "nl80211",
+      "hardware_name": "Qualcomm Atheros IPQ4019"
+    }
+  ],
+  "success": true
+}

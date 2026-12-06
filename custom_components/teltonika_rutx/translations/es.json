@@ -1,0 +1,385 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con el router",
+        "description": "Usa un usuario dedicado de solo lectura (RutOS: Sistema > Administración > Usuarios).",
+        "data": {
+          "host": "Host (IP o nombre)",
+          "username": "Usuario",
+          "password": "Contraseña",
+          "use_https": "Usar HTTPS",
+          "verify_ssl": "Verificar el certificado TLS"
+        },
+        "data_description": {
+          "verify_ssl": "Déjalo desactivado con el certificado autofirmado de fábrica."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar",
+        "data": {
+          "username": "Usuario",
+          "password": "Contraseña"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar con el router",
+      "invalid_auth": "Usuario o contraseña no válidos",
+      "ssl_error": "Error de certificado TLS: desactiva la verificación o usa un certificado válido",
+      "unknown": "Error inesperado"
+    },
+    "abort": {
+      "already_configured": "Este router ya está configurado",
+      "reauth_successful": "Reautenticación correcta"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones",
+        "data": {
+          "scan_interval": "Intervalo de actualización (segundos)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "modem_signal_quality": {
+        "name": "{item} calidad de señal"
+      },
+      "modem_rssi": {
+        "name": "{item} RSSI"
+      },
+      "modem_rsrp": {
+        "name": "{item} RSRP"
+      },
+      "modem_rsrq": {
+        "name": "{item} RSRQ"
+      },
+      "modem_sinr": {
+        "name": "{item} SINR"
+      },
+      "modem_temperature": {
+        "name": "{item} temperatura"
+      },
+      "modem_operator": {
+        "name": "{item} operador"
+      },
+      "modem_connection_type": {
+        "name": "{item} tipo de conexión"
+      },
+      "modem_band": {
+        "name": "{item} banda"
+      },
+      "modem_network_state": {
+        "name": "{item} estado de red"
+      },
+      "modem_state": {
+        "name": "{item} estado"
+      },
+      "modem_active_sim": {
+        "name": "{item} SIM activa"
+      },
+      "modem_sim_state": {
+        "name": "{item} estado de la SIM"
+      },
+      "modem_carrier_aggregation": {
+        "name": "{item} bandas en agregación"
+      },
+      "modem_cell_id": {
+        "name": "{item} ID de celda"
+      },
+      "modem_pcid": {
+        "name": "{item} ID físico de celda"
+      },
+      "modem_earfcn": {
+        "name": "{item} EARFCN"
+      },
+      "modem_tac": {
+        "name": "{item} TAC"
+      },
+      "modem_pin_left": {
+        "name": "{item} intentos de PIN restantes"
+      },
+      "modem_puk_left": {
+        "name": "{item} intentos de PUK restantes"
+      },
+      "modem_firmware": {
+        "name": "{item} firmware"
+      },
+      "modem_rx_bytes": {
+        "name": "{item} datos recibidos"
+      },
+      "modem_tx_bytes": {
+        "name": "{item} datos enviados"
+      },
+      "cpu_load_1m": {
+        "name": "Carga de CPU (1 min)"
+      },
+      "cpu_load_5m": {
+        "name": "Carga de CPU (5 min)"
+      },
+      "cpu_load_15m": {
+        "name": "Carga de CPU (15 min)"
+      },
+      "ram_used_percent": {
+        "name": "RAM usada"
+      },
+      "ram_free": {
+        "name": "RAM libre"
+      },
+      "flash_used_percent": {
+        "name": "Flash usada"
+      },
+      "flash_free": {
+        "name": "Flash libre"
+      },
+      "uptime": {
+        "name": "Tiempo en marcha"
+      },
+      "firmware_version": {
+        "name": "Versión de firmware"
+      },
+      "kernel_version": {
+        "name": "Versión del kernel"
+      },
+      "hardware_revision": {
+        "name": "Revisión de hardware"
+      },
+      "bootloader_version": {
+        "name": "Versión del bootloader"
+      },
+      "iface_rx_bytes": {
+        "name": "{item} recibido"
+      },
+      "iface_tx_bytes": {
+        "name": "{item} enviado"
+      },
+      "iface_rx_packets": {
+        "name": "{item} paquetes recibidos"
+      },
+      "iface_tx_packets": {
+        "name": "{item} paquetes enviados"
+      },
+      "iface_uptime": {
+        "name": "{item} tiempo activa"
+      },
+      "iface_ip_address": {
+        "name": "{item} dirección IP"
+      },
+      "wifi_clients": {
+        "name": "{item} clientes conectados"
+      },
+      "wifi_channel": {
+        "name": "{item} canal"
+      },
+      "wifi_noise": {
+        "name": "{item} ruido"
+      },
+      "wifi_utilization": {
+        "name": "{item} uso del aire"
+      },
+      "wifi_bitrate": {
+        "name": "{item} velocidad de enlace"
+      },
+      "failover_status": {
+        "name": "{item} estado de failover"
+      },
+      "gps_satellites": {
+        "name": "Satélites GPS"
+      },
+      "gps_speed": {
+        "name": "Velocidad GPS"
+      },
+      "gps_altitude": {
+        "name": "Altitud GPS"
+      },
+      "gps_accuracy": {
+        "name": "Precisión GPS"
+      },
+      "gps_heading": {
+        "name": "Rumbo GPS"
+      },
+      "gps_fix": {
+        "name": "Estado del fix GPS"
+      },
+      "tailscale_peers_online": {
+        "name": "Tailscale pares en línea"
+      },
+      "tailscale_peers_total": {
+        "name": "Tailscale pares totales"
+      },
+      "tailscale_version": {
+        "name": "Versión de Tailscale"
+      },
+      "dhcp_clients": {
+        "name": "Clientes DHCP"
+      },
+      "hostname": {
+        "name": "Nombre de host"
+      },
+      "device_name": {
+        "name": "Nombre del dispositivo"
+      },
+      "serial_number": {
+        "name": "Número de serie"
+      },
+      "lan_mac": {
+        "name": "MAC de la LAN"
+      },
+      "wan_mac": {
+        "name": "MAC de la WAN"
+      },
+      "cpu_cores": {
+        "name": "Núcleos de CPU"
+      },
+      "cpu_model": {
+        "name": "Modelo de CPU"
+      },
+      "firmware_build_date": {
+        "name": "Fecha de compilación del firmware"
+      },
+      "board_name": {
+        "name": "Nombre de la placa"
+      },
+      "router_time": {
+        "name": "Hora del router"
+      },
+      "ram_total": {
+        "name": "RAM total"
+      },
+      "flash_total": {
+        "name": "Flash total"
+      },
+      "flash_used": {
+        "name": "Flash usada (tamaño)"
+      },
+      "load_average": {
+        "name": "Carga media"
+      },
+      "modem_mcc": {
+        "name": "{item} MCC"
+      },
+      "modem_mnc": {
+        "name": "{item} MNC"
+      },
+      "modem_bandwidth": {
+        "name": "{item} ancho de banda"
+      },
+      "modem_sim_count": {
+        "name": "{item} ranuras SIM"
+      },
+      "modem_mobile_stage": {
+        "name": "{item} fase móvil"
+      },
+      "iface_gateway": {
+        "name": "{item} puerta de enlace"
+      },
+      "iface_dns": {
+        "name": "{item} servidor DNS"
+      },
+      "iface_protocol": {
+        "name": "{item} protocolo"
+      },
+      "wifi_signal": {
+        "name": "{item} señal"
+      },
+      "wifi_quality": {
+        "name": "{item} calidad"
+      },
+      "wifi_band": {
+        "name": "{item} banda"
+      },
+      "wifi_ssid": {
+        "name": "{item} SSID"
+      },
+      "radio_band": {
+        "name": "Radio {item} banda"
+      },
+      "radio_channel": {
+        "name": "Radio {item} canal"
+      },
+      "radio_frequency": {
+        "name": "Radio {item} frecuencia"
+      },
+      "radio_txpower": {
+        "name": "Radio {item} potencia de transmisión"
+      },
+      "gps_latitude": {
+        "name": "Latitud GPS"
+      },
+      "gps_longitude": {
+        "name": "Longitud GPS"
+      },
+      "gps_time": {
+        "name": "Hora GPS"
+      },
+      "tailscale_ip": {
+        "name": "IP de Tailscale"
+      },
+      "usage_rx_day": {
+        "name": "{item} datos recibidos hoy"
+      },
+      "usage_tx_day": {
+        "name": "{item} datos enviados hoy"
+      },
+      "usage_rx_week": {
+        "name": "{item} datos recibidos esta semana"
+      },
+      "usage_tx_week": {
+        "name": "{item} datos enviados esta semana"
+      },
+      "usage_rx_month": {
+        "name": "{item} datos recibidos este mes"
+      },
+      "usage_tx_month": {
+        "name": "{item} datos enviados este mes"
+      },
+      "tailscale_ram": {
+        "name": "Memoria de Tailscale"
+      }
+    },
+    "binary_sensor": {
+      "modem_connected": {
+        "name": "{item} conectado"
+      },
+      "modem_sim_inserted": {
+        "name": "{item} SIM insertada"
+      },
+      "iface_up": {
+        "name": "{item} activa"
+      },
+      "wifi_up": {
+        "name": "{item} en marcha"
+      },
+      "io_state": {
+        "name": "E/S {item}"
+      },
+      "tailscale_running": {
+        "name": "Tailscale en marcha"
+      },
+      "wireguard_enabled": {
+        "name": "WireGuard {item} habilitada"
+      },
+      "modem_volte": {
+        "name": "{item} VoLTE"
+      },
+      "radio_up": {
+        "name": "Radio {item} en marcha"
+      },
+      "hotspot_enabled": {
+        "name": "Hotspot habilitado"
+      },
+      "data_limit_enabled": {
+        "name": "{item} límite de datos habilitado"
+      }
+    },
+    "device_tracker": {
+      "gps_location": {
+        "name": "Ubicación"
+      }
+    }
+  }
+}

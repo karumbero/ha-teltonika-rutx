@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "interface": "lan",
+      "leasetime": "12h",
+      "mode": "server",
+      "id": "lan",
+      ".type": "dhcp",
+      "start_ip": "192.168.10.100",
+      "enable_dhcpv4": "1",
+      "end_ip": "192.168.10.249",
+      "dynamicdhcp": "1",
+      "force": "0"
+    }
+  ],
+  "success": true
+}

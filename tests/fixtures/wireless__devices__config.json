@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "htmode": "HT20",
+      "channel": "auto",
+      "ifname_prefix": "wlan0",
+      "txpower": "100",
+      "hwmode": "n",
+      "id": "radio0",
+      "legacy_rates": "0",
+      "enabled": "1",
+      ".type": "wifi-device",
+      "country": "ES"
+    },
+    {
+      "htmode": "VHT80",
+      "channel": "auto",
+      "ifname_prefix": "wlan1",
+      "acs_exclude_dfs": "1",
+      "txpower": "100",
+      "hwmode": "ac",
+      "id": "radio1",
+      "enabled": "1",
+      ".type": "wifi-device",
+      "country": "ES"
+    }
+  ],
+  "success": true
+}

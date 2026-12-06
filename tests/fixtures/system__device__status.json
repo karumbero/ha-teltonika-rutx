@@ -1,0 +1,292 @@
+{
+  "data": {
+    "ports": [
+      {
+        "name": "LAN",
+        "num": 2,
+        "mac": "<redactado>",
+        "position": 1
+      },
+      {
+        "name": "LAN",
+        "num": 3,
+        "mac": "<redactado>",
+        "position": 2
+      },
+      {
+        "name": "LAN",
+        "num": 4,
+        "mac": "<redactado>",
+        "position": 3
+      },
+      {
+        "name": "WAN",
+        "num": 5,
+        "mac": "<redactado>",
+        "position": 5
+      }
+    ],
+    "mnfinfo": {
+      "serial": "<redactado>",
+      "blver": "2.28.2",
+      "hwver": "0808",
+      "batch": "0034",
+      "name": "RUTX1100XXXX",
+      "mac": "<redactado>",
+      "macEth": "<redactado>"
+    },
+    "features": {
+      "ipv6": true
+    },
+    "static": {
+      "cpu_count": 4,
+      "kernel": "6.6.137",
+      "fw_build_date": "2026-12-02 12:39:28",
+      "hostname": "<redactado>",
+      "board_name": "teltonika,rutx",
+      "fw_version": "RUTX_R_00.07.26.4",
+      "device_name": "RUTX11",
+      "model": "RUTX11 STM32",
+      "system": "ARMv7 Processor rev 5 (v7l)"
+    },
+    "board": {
+      "serial": [
+        {
+          "external_devices": []
+        }
+      ],
+      "network": {
+        "lan": {
+          "default_ip": "192.168.1.1",
+          "proto": "static",
+          "device": "eth0"
+        },
+        "wan": {
+          "device": "eth1",
+          "proto": "dhcp"
+        }
+      },
+      "network_options": {
+        "max_mtu": 9000,
+        "vlans": 128,
+        "readonly_vlans": 2
+      },
+      "usb_jack": "/usb1/1-1/",
+      "switch": {
+        "switch0": {
+          "reset": true,
+          "roles": [
+            {
+              "ports": "2 3 4 0",
+              "device": "eth0",
+              "role": "lan"
+            },
+            {
+              "ports": "5 0",
+              "device": "eth1",
+              "role": "wan"
+            }
+          ],
+          "enable": true,
+          "ports": [
+            {
+              "num": 0,
+              "need_tag": false,
+              "device": "eth0",
+              "want_untag": true
+            },
+            {
+              "num": 2,
+              "index": 1,
+              "role": "lan"
+            },
+            {
+              "num": 3,
+              "index": 2,
+              "role": "lan"
+            },
+            {
+              "num": 4,
+              "index": 3,
+              "role": "lan"
+            },
+            {
+              "num": 0,
+              "need_tag": false,
+              "device": "eth1",
+              "want_untag": true
+            },
+            {
+              "num": 5,
+              "role": "wan"
+            }
+          ]
+        }
+      },
+      "hwinfo": {
+        "dual_modem": false,
+        "hw_offload": false,
+        "at_sim": false,
+        "modbus": true,
+        "asterisk": false,
+        "console": false,
+        "fxs": false,
+        "ncm": true,
+        "mbus": false,
+        "port_mirror": false,
+        "pppmobile": false,
+        "usb-port": true,
+        "hw_nat": false,
+        "nat_offloading": true,
+        "gigabit_port": true,
+        "dual_band_ssid": true,
+        "sw_offload": false,
+        "reset_button": true,
+        "128mb_ram": false,
+        "usb": true,
+        "usb_port": false,
+        "vendor_wifi": false,
+        "verified_boot": false,
+        "wps": false,
+        "crypto": true,
+        "dot1x-client": true,
+        "gpio": true,
+        "gpio-tools": true,
+        "nand": true,
+        "multi_tag": true,
+        "r2ec": true,
+        "router": true,
+        "stm32flash-legacy": true,
+        "usb-port-extern": true,
+        "esim-p": true,
+        "wifi-sta": true,
+        "access_point": false,
+        "industrial_access_point": false,
+        "consumer_access_point": false,
+        "xfrm-offload": true,
+        "user_led": false,
+        "ios": true,
+        "sfp_port": false,
+        "ethernet": true,
+        "gps": true,
+        "mt7981_wifi": false,
+        "modem_reset_quirk": false,
+        "hnat": false,
+        "ledman_lite": false,
+        "tpm": false,
+        "io": false,
+        "2_5_gigabit_port": false,
+        "dsa": false,
+        "qrtrpipes": false,
+        "port-mirror": true,
+        "smp": false,
+        "bluetooth": true,
+        "testing_kernel": false,
+        "port_link": true,
+        "soft_port_mirror": false,
+        "dual_sim": true,
+        "wifi": true,
+        "single_port": false,
+        "sme": false,
+        "serial_reset_quirk": false,
+        "sd_card": false,
+        "rs485": false,
+        "rs232": false,
+        "rootfs_part": false,
+        "rndis": false,
+        "esim": false,
+        "poe": false,
+        "ntrip": false,
+        "multi_device": false,
+        "stm_can": false,
+        "mobile": true,
+        "tlt_failsafe_boot": false,
+        "serial": false,
+        "gateway": false,
+        "power_ios": false,
+        "micro_usb": false,
+        "64mb_ram": false,
+        "bacnet": false,
+        "baseband": false,
+        "basic_router": false,
+        "boot_part": false,
+        "bpoffload": false,
+        "bt": false,
+        "dot1x_client": false,
+        "downstream_kernel": false,
+        "guest_wifi": false,
+        "hi_storage": false,
+        "high_watchdog_priority": false
+      },
+      "model": {
+        "name": "RUTX11 STM32",
+        "id": "teltonika,rutx",
+        "platform": "<redactado>"
+      },
+      "wlan": {
+        "wlan1": {
+          "bssid_limit": 16
+        },
+        "wlan0": {
+          "bssid_limit": 16
+        }
+      },
+      "modems": [
+        {
+          "revision": "EG06ELAR04A30M4G",
+          "modem_func_id": 2,
+          "multi_apn": true,
+          "operator_scan": true,
+          "dhcp_filter": true,
+          "dynamic_mtu": true,
+          "ipv6": true,
+          "volte": true,
+          "csd": false,
+          "wwan_gnss_conflict": false,
+          "framed_routing": false,
+          "low_signal_reconnect": true,
+          "auto_5g_mode": false,
+          "red_cap": false,
+          "verizon_disable_5g_sa": false,
+          "manuf": "Quectel",
+          "soc": "qualcomm",
+          "name": "Quectel EG06-E",
+          "boudrate": "115200",
+          "num": "1",
+          "vendor": "2c7c",
+          "model": "EG06-E",
+          "control": "2",
+          "stop_bits": "8",
+          "desc": "Quectel EG06",
+          "type": "gobinet",
+          "primary": true,
+          "band_list": [
+            "WCDMA_850",
+            "WCDMA_900",
+            "WCDMA_1800",
+            "WCDMA_2100",
+            "LTE_B1",
+            "LTE_B3",
+            "LTE_B5",
+            "LTE_B7",
+            "LTE_B8",
+            "LTE_B20",
+            "LTE_B28",
+            "LTE_B32",
+            "LTE_B38",
+            "LTE_B40",
+            "LTE_B41"
+          ],
+          "id": "3-1",
+          "builtin": true,
+          "simcount": 2,
+          "gps": "1",
+          "gps_out": true,
+          "gsm_id": 0,
+          "product": "0306"
+        }
+      ]
+    }
+  },
+  "success": true
+}

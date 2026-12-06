@@ -1,0 +1,7 @@
+# Real router responses: contain IMEI, MAC, IPs, coordinates. NEVER publish.
+exploracion/
+# Private working notes
+Proyecto - *.md
+.DS_Store
+__pycache__/
+*.pyc

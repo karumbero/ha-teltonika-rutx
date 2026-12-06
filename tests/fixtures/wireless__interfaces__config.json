@@ -1,0 +1,57 @@
+{
+  "data": [
+    {
+      "scan_time": "60",
+      "network": "lan",
+      "acct_secret:set": "<redactado>",
+      "password:set": "<redactado>",
+      "_device_id": "1",
+      "priv_key2_pwd:set": "<redactado>",
+      "enabled": "1",
+      "mode": "ap",
+      "disassoc_low_ack": "1",
+      "device": [
+        "radio0"
+      ],
+      ".type": "wifi-iface",
+      "short_preamble": "1",
+      "encryption": "psk2",
+      "ssid": "<redactado>",
+      "auth_secret:set": "<redactado>",
+      "id": "default_radio0",
+      "priv_key_pwd:set": "<redactado>",
+      "wifi_id": "wifi0",
+      "cipher": "auto",
+      "pkcs_passwd:set": "<redactado>",
+      "key:set": "<redactado>",
+      "wmm": "1"
+    },
+    {
+      "scan_time": "60",
+      "network": "lan",
+      "acct_secret:set": "<redactado>",
+      "password:set": "<redactado>",
+      "_device_id": "2",
+      "priv_key2_pwd:set": "<redactado>",
+      "enabled": "1",
+      "mode": "ap",
+      "disassoc_low_ack": "1",
+      "device": [
+        "radio1"
+      ],
+      ".type": "wifi-iface",
+      "short_preamble": "1",
+      "encryption": "psk2",
+      "ssid": "<redactado>",
+      "auth_secret:set": "<redactado>",
+      "id": "default_radio1",
+      "priv_key_pwd:set": "<redactado>",
+      "wifi_id": "wifi1",
+      "cipher": "auto",
+      "pkcs_passwd:set": "<redactado>",
+      "key:set": "<redactado>",
+      "wmm": "1"
+    }
+  ],
+  "success": true
+}

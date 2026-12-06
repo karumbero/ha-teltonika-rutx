@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "exit_node": "0",
+      "login_server": "https://controlplane.tailscale.com",
+      "auth_type": "<redactado>",
+      "default_route": "0",
+      "enabled": "1",
+      "id": "general",
+      ".type": "settings",
+      "auth_key:set": "<redactado>",
+      "memory_limit": "disabled",
+      "advert_routes": [
+        "192.168.10.0/24"
+      ],
+      "accept_routes": "0"
+    }
+  ],
+  "success": true
+}

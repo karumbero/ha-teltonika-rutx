@@ -1,0 +1,252 @@
+{
+  "data": [
+    {
+      "devices": [
+        {
+          "op_class": 81,
+          "airtime": {
+            "time_busy": 276652,
+            "utilization": 9,
+            "time": 6611391
+          },
+          "bitrate": 72200000,
+          "bssid": "<redactado>",
+          "name": "radio0",
+          "quality": 72,
+          "signal": -59,
+          "ifname": "wlan0-1",
+          "up": true,
+          "noise": -95,
+          "rrm": {
+            "neighbor_report_tx": 0
+          },
+          "wnm": {
+            "bss_transition_response_rx": 0,
+            "bss_transition_query_rx": 0,
+            "bss_transition_request_tx": 0
+          },
+          "beacon_interval": 100,
+          "bss_color": -1
+        }
+      ],
+      "disabled": false,
+      "device": {
+        "name": "Qualcomm Atheros IPQ4019 802.11g/n/b Wireless Controller (radio0)",
+        "pending": false,
+        "up": true,
+        "device": "radio0"
+      },
+      "ifname": "wlan0-1",
+      "assoclist": {
+        "XX:XX:XX:XX:XX:XX": {
+          "tx_mcs": 7,
+          "tx_ht": true,
+          "tx_he": false,
+          "tx_mhz": 20,
+          "tx_vht": false,
+          "tx_short_gi": true,
+          "rx_mcs": 7,
+          "rx_ht": true,
+          "rx_packets": 618,
+          "rx_he": false,
+          "rx_mhz": 20,
+          "noise": -95,
+          "rx_short_gi": true,
+          "inactive": 14050,
+          "signal": -59,
+          "tx_rate": 72200000,
+          "rx_vht": false,
+          "rx_rate": 72200000,
+          "tx_packets": 691,
+          "device": "radio0"
+        },
+        "XX:XX:XX:XX:XX:XX": {
+          "tx_mcs": 7,
+          "tx_ht": true,
+          "tx_he": false,
+          "tx_mhz": 20,
+          "tx_vht": false,
+          "tx_short_gi": true,
+          "rx_mcs": 7,
+          "rx_ht": true,
+          "rx_packets": 617,
+          "rx_he": false,
+          "rx_mhz": 20,
+          "noise": -95,
+          "rx_short_gi": true,
+          "inactive": 14010,
+          "signal": -60,
+          "tx_rate": 72200000,
+          "rx_vht": false,
+          "rx_rate": 72200000,
+          "tx_packets": 696,
+          "device": "radio0"
+        }
+      },
+      "bitrate": 72200000,
+      "bssid": "<redactado>",
+      "name": "ap \"RUT_XXXX_2G\"",
+      "quality": 72,
+      "band": "2.4GHz",
+      "ssid": "<redactado>",
+      "signal": -59,
+      "up": true,
+      "num_assoc": 2,
+      "beacon_interval": 100,
+      "bss_color": -1,
+      "op_class": 81,
+      "airtime": {
+        "time_busy": 276652,
+        "utilization": 9,
+        "time": 6611391
+      },
+      "txpoweroff": 0,
+      "wnm": {
+        "bss_transition_response_rx": 0,
+        "bss_transition_query_rx": 0,
+        "bss_transition_request_tx": 0
+      },
+      "rrm": {
+        "neighbor_report_tx": 0
+      },
+      "dfs": {
+        "cac_active": false,
+        "cac_seconds_left": 0,
+        "cac_seconds": 0
+      },
+      "mode": "ap",
+      "country": "ES",
+      "channel": 9,
+      "noise": -95,
+      "txpower": 20,
+      "status": "1",
+      "link": "radio0.network1",
+      "phy": "phy0",
+      "id": "default_radio0",
+      "encryption": "WPA2 PSK (CCMP)",
+      "driver": "nl80211",
+      "freq": 2452,
+      "frequency": "2.452",
+      "wifi_id": "wifi0",
+      "clients": [
+        {
+          "interface": "lan",
+          "macaddr": "<redactado>",
+          "band": "2.4GHz",
+          "expires": 36600,
+          "rx_rate": 72200000,
+          "tx_rate": 72200000,
+          "standard": "Wi-Fi 4",
+          "ipaddr": "192.168.10.243",
+          "signal": "-60 dBm",
+          "device": "radio0",
+          "hostname": "<redactado>"
+        },
+        {
+          "interface": "lan",
+          "macaddr": "<redactado>",
+          "band": "2.4GHz",
+          "expires": 36600,
+          "rx_rate": 72200000,
+          "tx_rate": 72200000,
+          "standard": "Wi-Fi 4",
+          "ipaddr": "192.168.10.142",
+          "signal": "-59 dBm",
+          "device": "radio0",
+          "hostname": "<redactado>"
+        }
+      ]
+    },
+    {
+      "devices": [
+        {
+          "op_class": 128,
+          "airtime": {
+            "time_busy": 25694,
+            "utilization": 0,
+            "time": 6609392
+          },
+          "bitrate": 0,
+          "bssid": "<redactado>",
+          "name": "radio1",
+          "quality": 0,
+          "dfs": {
+            "cac_active": false,
+            "cac_seconds_left": 0,
+            "cac_seconds": 0
+          },
+          "signal": 0,
+          "ifname": "wlan1-2",
+          "up": true,
+          "noise": -102,
+          "rrm": {
+            "neighbor_report_tx": 0
+          },
+          "wnm": {
+            "bss_transition_response_rx": 0,
+            "bss_transition_query_rx": 0,
+            "bss_transition_request_tx": 0
+          },
+          "beacon_interval": 100,
+          "bss_color": -1
+        }
+      ],
+      "disabled": false,
+      "device": {
+        "name": "Qualcomm Atheros IPQ4019 802.11n/ac Wireless Controller (radio1)",
+        "pending": false,
+        "up": true,
+        "device": "radio1"
+      },
+      "ifname": "wlan1-2",
+      "assoclist": [],
+      "bitrate": 0,
+      "bssid": "<redactado>",
+      "name": "ap \"RUT_XXXX_5G\"",
+      "quality": 0,
+      "band": "5GHz",
+      "ssid": "<redactado>",
+      "signal": 0,
+      "up": true,
+      "num_assoc": 0,
+      "beacon_interval": 100,
+      "bss_color": -1,
+      "op_class": 128,
+      "airtime": {
+        "time_busy": 25694,
+        "utilization": 0,
+        "time": 6609392
+      },
+      "txpoweroff": 0,
+      "wnm": {
+        "bss_transition_response_rx": 0,
+        "bss_transition_query_rx": 0,
+        "bss_transition_request_tx": 0
+      },
+      "rrm": {
+        "neighbor_report_tx": 0
+      },
+      "dfs": {
+        "cac_active": false,
+        "cac_seconds_left": 0,
+        "cac_seconds": 0
+      },
+      "mode": "ap",
+      "country": "ES",
+      "channel": 161,
+      "noise": -102,
+      "txpower": 13,
+      "status": "1",
+      "link": "radio1.network1",
+      "phy": "phy1",
+      "id": "default_radio1",
+      "encryption": "WPA2 PSK (CCMP)",
+      "driver": "nl80211",
+      "freq": 5805,
+      "frequency": "5.805",
+      "wifi_id": "wifi1",
+      "clients": []
+    }
+  ],
+  "success": true
+}
