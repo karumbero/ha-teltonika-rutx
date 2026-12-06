@@ -54,7 +54,7 @@ personal data (serials, MACs, IMEI, IPs, coordinates, SSIDs) already stripped. A
 
 ## Development
 `python3 tests/test_parsers.py` runs the parser tests against saved responses (no Home Assistant needed).
-`python3 tools/gen_translations.py` regenerates `strings.json` and translations.
+`python3 tools/gen_translations.py` regenerates the translations (`translations/en.json`, `es.json`).
 
 ## Disclaimer
 This is an independent community project, **not affiliated with or endorsed by Teltonika**.

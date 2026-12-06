@@ -1,7 +1,9 @@
 {
   "domain": "teltonika_rutx",
   "name": "Teltonika RUTX (unofficial)",
-  "codeowners": [],
+  "codeowners": [
+    "@karumbero"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/karumbero/ha-teltonika-rutx",
   "integration_type": "device",

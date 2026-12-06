@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera strings.json y translations/{en,es}.json desde una única tabla."""
+"""Genera translations/{en,es}.json desde una única tabla."""
 import json
 from pathlib import Path
 
@@ -172,7 +172,6 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 (DIR / "translations").mkdir(exist_ok=True)
-write(DIR / "strings.json", build(0, "en"))
 write(DIR / "translations" / "en.json", build(0, "en"))
 write(DIR / "translations" / "es.json", build(1, "es"))
 print("ok")
