@@ -3,7 +3,7 @@
 Read-only integration that exposes as much as the RutOS web API offers
 (roughly what Modbus/SNMP/MQTT give, without configuring any of them).
 
-**Status: 0.3.0, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
+**Status: 0.3.1, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
 Other models/firmwares are expected to work (every data group is optional) but are untested.
 Not affiliated with Teltonika. Provided "as is", without warranty; use at your own risk.
 
