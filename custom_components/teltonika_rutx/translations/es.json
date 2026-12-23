@@ -39,9 +39,21 @@
       "init": {
         "title": "Opciones",
         "data": {
-          "scan_interval": "Intervalo de actualización (segundos)"
+          "scan_interval": "Intervalo de actualización (segundos)",
+          "allow_write": "Permitir escritura (controles)"
+        }
+      },
+      "write": {
+        "title": "Usuario con permiso de escritura",
+        "data": {
+          "write_username": "Usuario",
+          "write_password": "Contraseña (en blanco: conservar la actual)"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar con el router",
+      "invalid_auth": "Usuario o contraseña no válidos"
     }
   },
   "entity": {
@@ -339,6 +351,15 @@
       },
       "tailscale_ram": {
         "name": "Memoria de Tailscale"
+      },
+      "internet_exit": {
+        "name": "Salida a internet"
+      },
+      "ext_wifi": {
+        "name": "Wi-Fi externo {item}"
+      },
+      "wifi_status": {
+        "name": "Wi-Fi externo: estado"
       }
     },
     "binary_sensor": {
@@ -379,6 +400,38 @@
     "device_tracker": {
       "gps_location": {
         "name": "Ubicación"
+      }
+    },
+    "switch": {
+      "wifi_enabled": {
+        "name": "Wi-Fi {item}"
+      },
+      "mobile_data": {
+        "name": "Datos móviles"
+      }
+    },
+    "button": {
+      "modem_switch_sim": {
+        "name": "Cambiar de SIM"
+      },
+      "wifi_scan": {
+        "name": "Buscar redes Wi-Fi"
+      },
+      "wifi_connect": {
+        "name": "Conectar al Wi-Fi externo"
+      },
+      "ext_wifi_disconnect": {
+        "name": "{item}"
+      }
+    },
+    "select": {
+      "wifi_networks": {
+        "name": "Redes encontradas"
+      }
+    },
+    "text": {
+      "wifi_password": {
+        "name": "Contraseña del Wi-Fi externo"
       }
     }
   }

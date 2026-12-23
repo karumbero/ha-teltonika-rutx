@@ -50,7 +50,7 @@ class RutxEndpointError(RutxError):
 
 
 class RutxClient:
-    """Async client: login, token refresh, GET of arbitrary paths."""
+    """Async client: login, token refresh, GET of arbitrary paths, single writes."""
 
     def __init__(
         self,
@@ -69,6 +69,7 @@ class RutxClient:
         self._token: str | None = None
         self._expires_at = 0.0
         self._lock = asyncio.Lock()
+        self._write_lock = asyncio.Lock()
 
     @property
     def host(self) -> str:
@@ -85,7 +86,8 @@ class RutxClient:
         return f"{scheme}://{self._host}"
 
     async def _raw(
-        self, method: str, path: str, *, json: Any = None, token: str | None = None
+        self, method: str, path: str, *, json: Any = None, token: str | None = None,
+        timeout: float | None = None,
     ) -> tuple[int, Any]:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
@@ -94,7 +96,7 @@ class RutxClient:
                 f"{self.base_url}/{path}",
                 json=json,
                 headers=headers,
-                timeout=REQUEST_TIMEOUT,
+                timeout=aiohttp.ClientTimeout(total=timeout) if timeout else REQUEST_TIMEOUT,
             ) as resp:
                 try:
                     payload = await resp.json(content_type=None)
@@ -158,6 +160,26 @@ class RutxClient:
             if isinstance(first, dict):
                 code, message = first.get("code"), first.get("error")
         raise RutxEndpointError(path, status, code, str(message or ""))
+
+    async def write(
+        self, method: str, path: str, data: Any = None, *, timeout: float | None = None
+    ) -> Any:
+        """One change in a short-lived session. Never retried."""
+        async with self._write_lock:
+            token = await self._ensure_token()
+            try:
+                body = None if data is None else {"data": data}
+                status, payload = await self._raw(method, path, json=body, token=token, timeout=timeout)
+            finally:
+                await self.logout()
+        if isinstance(payload, dict) and payload.get("success"):
+            return payload.get("data")
+        code = None
+        message = ""
+        errors = payload.get("errors") if isinstance(payload, dict) else None
+        if isinstance(errors, list) and errors and isinstance(errors[0], dict):
+            code, message = errors[0].get("code"), str(errors[0].get("error") or "")
+        raise RutxEndpointError(path, status, code, message)
 
     async def logout(self) -> None:
         """Best-effort logout so the router frees the session."""

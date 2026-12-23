@@ -6,6 +6,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -14,7 +15,7 @@ from .coordinator import RutxCoordinator
 from .parsers import MAIN, build_entity_id
 
 # Feeds where the entity name should show the item's own name instead of its id.
-_NAME_FIELDS = {"modems": "name", "data_usage": "name"}
+_NAME_FIELDS = {"modems": "name", "data_usage": "name", "wifi_config": "name", "wifi_external": "ssid"}
 
 class RutxEntity(CoordinatorEntity[RutxCoordinator]):
     """Entity bound to one item of one feed."""
@@ -86,3 +87,35 @@ def async_setup_dynamic(
 
     _add()
     unload(coordinator.async_add_listener(_add))
+
+
+def async_setup_per_item(
+    coordinator: RutxCoordinator,
+    add_entities: AddEntitiesCallback,
+    feed: str,
+    factory: Callable[[RutxCoordinator, str], RutxEntity],
+    unload: Callable[[Callable[[], None]], None],
+) -> None:
+    """One entity per item of ``feed`` that comes and goes with the item.
+
+    Used for the external Wi-Fi: when a client is deleted (here or on the
+    router) its entities are removed from Home Assistant as well.
+    """
+    entities: dict[str, RutxEntity] = {}
+
+    @callback
+    def _sync() -> None:
+        items = (coordinator.data or {}).get(feed, {})
+        new = [factory(coordinator, key) for key in items if key not in entities]
+        for entity in new:
+            entities[entity._item_id] = entity
+        if new:
+            add_entities(new)
+        registry = er.async_get(coordinator.hass)
+        for key in [k for k in entities if k not in items]:
+            entity = entities.pop(key)
+            if entity.entity_id and registry.async_get(entity.entity_id):
+                registry.async_remove(entity.entity_id)
+
+    _sync()
+    unload(coordinator.async_add_listener(_sync))

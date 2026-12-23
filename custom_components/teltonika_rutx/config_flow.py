@@ -25,7 +25,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import RutxAuthError, RutxClient, RutxConnectionError, RutxEndpointError, RutxSSLError
 from .const import (
+    CONF_ALLOW_WRITE,
     CONF_USE_HTTPS,
+    CONF_WRITE_PASSWORD,
+    CONF_WRITE_USERNAME,
     DEFAULT_SCAN_INTERVAL,
     DEVICE_PATH,
     DOMAIN,
@@ -136,17 +139,66 @@ class RutxConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class RutxOptionsFlow(OptionsFlow):
-    """Polling interval."""
+    """Polling interval and optional write access."""
+
+    def __init__(self) -> None:
+        self._options: dict[str, Any] = {}
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            if not user_input[CONF_ALLOW_WRITE]:
+                # Saving without the write keys also forgets the second password.
+                return self.async_create_entry(data=user_input)
+            self._options = user_input
+            return await self.async_step_write()
+        options = self.config_entry.options
         schema = vol.Schema(
             {
-                vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                    vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
-                )
+                vol.Required(
+                    CONF_SCAN_INTERVAL,
+                    default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)),
+                vol.Required(CONF_ALLOW_WRITE, default=options.get(CONF_ALLOW_WRITE, False)): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    async def async_step_write(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ask for the user with write permission and check that it can log in."""
+        errors: dict[str, str] = {}
+        options = self.config_entry.options
+        if user_input is not None:
+            username = user_input[CONF_WRITE_USERNAME]
+            password = user_input.get(CONF_WRITE_PASSWORD)
+            if not password and username == options.get(CONF_WRITE_USERNAME):
+                password = options.get(CONF_WRITE_PASSWORD)  # left blank: keep it
+            data = self.config_entry.data
+            client = RutxClient(
+                async_get_clientsession(self.hass, verify_ssl=data.get(CONF_VERIFY_SSL, False)),
+                data[CONF_HOST],
+                username,
+                password or "",
+                use_https=data.get(CONF_USE_HTTPS, True),
+            )
+            try:
+                await client.login()
+                await client.logout()
+            except RutxAuthError:
+                errors["base"] = "invalid_auth"
+            except RutxConnectionError:
+                errors["base"] = "cannot_connect"
+            else:
+                return self.async_create_entry(
+                    data={
+                        **self._options,
+                        CONF_WRITE_USERNAME: username,
+                        CONF_WRITE_PASSWORD: password,
+                    }
+                )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_WRITE_USERNAME, default=options.get(CONF_WRITE_USERNAME, "")): str,
+                vol.Optional(CONF_WRITE_PASSWORD): str,
+            }
+        )
+        return self.async_show_form(step_id="write", data_schema=schema, errors=errors)

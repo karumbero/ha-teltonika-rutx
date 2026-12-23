@@ -16,7 +16,7 @@ async def async_get_config_entry_diagnostics(
     coordinator = entry.runtime_data
     return {
         "entry": redact(dict(entry.data)),
-        "options": dict(entry.options),
+        "options": redact(dict(entry.options)),
         "device": redact(coordinator.device),
         "unavailable_feeds": coordinator.unavailable_feeds,
         "last_errors": coordinator.last_errors,

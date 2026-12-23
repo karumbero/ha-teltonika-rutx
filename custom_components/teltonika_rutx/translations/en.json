@@ -39,9 +39,21 @@
       "init": {
         "title": "Options",
         "data": {
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "Update interval (seconds)",
+          "allow_write": "Allow writing (controls)"
+        }
+      },
+      "write": {
+        "title": "User with write permission",
+        "data": {
+          "write_username": "Username",
+          "write_password": "Password (blank: keep the current one)"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the router",
+      "invalid_auth": "Invalid username or password"
     }
   },
   "entity": {
@@ -339,6 +351,15 @@
       },
       "tailscale_ram": {
         "name": "Tailscale memory"
+      },
+      "internet_exit": {
+        "name": "Internet exit"
+      },
+      "ext_wifi": {
+        "name": "External Wi-Fi {item}"
+      },
+      "wifi_status": {
+        "name": "External Wi-Fi: status"
       }
     },
     "binary_sensor": {
@@ -379,6 +400,38 @@
     "device_tracker": {
       "gps_location": {
         "name": "Location"
+      }
+    },
+    "switch": {
+      "wifi_enabled": {
+        "name": "Wi-Fi {item}"
+      },
+      "mobile_data": {
+        "name": "Mobile data"
+      }
+    },
+    "button": {
+      "modem_switch_sim": {
+        "name": "Switch SIM"
+      },
+      "wifi_scan": {
+        "name": "Scan Wi-Fi networks"
+      },
+      "wifi_connect": {
+        "name": "Connect to external Wi-Fi"
+      },
+      "ext_wifi_disconnect": {
+        "name": "{item}"
+      }
+    },
+    "select": {
+      "wifi_networks": {
+        "name": "Networks found"
+      }
+    },
+    "text": {
+      "wifi_password": {
+        "name": "External Wi-Fi password"
       }
     }
   }
