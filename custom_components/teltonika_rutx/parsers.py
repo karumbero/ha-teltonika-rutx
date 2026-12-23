@@ -84,8 +84,18 @@ def normalize(feed: str, data: Any) -> dict[str, dict[str, Any]]:
                 and txt(v.get("l3_device")) != "lo"}
     if feed == "wireless":
         return _by_key(data, "ifname", "name")
-    if feed in ("io", "wireguard", "wireless_devices", "data_limit"):
+    if feed in ("failover_config", "io", "wireguard", "wireless_devices", "data_limit"):
         return _by_key(data, "id", "name")
+    if feed == "wifi_config":
+        # Keep only what the switch needs: the rest of the config is private.
+        return {k: {f: v[f] for f in ("id", "enabled", "mode", "device", "ssid", "network") if f in v}
+                for k, v in _by_key(data, "id").items()}
+    if feed == "mobile_config":
+        # Every way out to the internet (needed to order them); only these fields.
+        return {k: {f: v[f] for f in ("id", "name", "enabled", "proto", "modem", "sim", "metric", "area_type")
+                    if f in v}
+                for k, v in _by_key(data, "id").items()
+                if v.get("proto") == "wwan" or v.get("area_type") == "wan"}
     if feed == "failover":
         if isinstance(data, dict):
             return {str(k): v for k, v in data.items() if isinstance(v, dict)}
@@ -99,6 +109,216 @@ def normalize(feed: str, data: Any) -> dict[str, dict[str, Any]]:
         return {MAIN: data} if isinstance(data, dict) and data else {}
     # usage, gps, device...: a single dict
     return {MAIN: data} if isinstance(data, dict) and data else {}
+
+
+def mobile_data(config: dict[str, dict[str, Any]], modems: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """One item per modem: the mobile interfaces of the SIM in use."""
+    out: dict[str, dict[str, Any]] = {}
+    for modem_id, modem in modems.items():
+        sim = num(modem.get("active_sim"))
+        used = {k: v for k, v in config.items() if v.get("modem") == modem_id and num(v.get("sim")) == sim}
+        if sim is None or not used:
+            continue
+        key = MAIN if len(modems) == 1 else modem_id
+        out[key] = {"sim": sim, "interfaces": list(used),
+                    "enabled": any(flag(v.get("enabled")) for v in used.values())}
+    return out
+
+
+def band_of(freq: int | float) -> str:
+    return "2.4G" if freq < 3000 else "5G" if freq < 5925 else "6G"
+
+
+def scan_encryption(info: Any) -> str | None:
+    """RutOS encryption id for a scanned network; None if unsupported (802.1X, WEP)."""
+    info = info if isinstance(info, dict) else {}
+    auth = info.get("authentication") or []
+    wpa = info.get("wpa") or []
+    if "802.1x" in auth or info.get("wep"):
+        return None
+    if "psk" in auth or "sae" in auth:
+        if 1 in wpa:
+            return "psk-mixed" if 2 in wpa else "psk"
+        if 2 in wpa:
+            return "sae-mixed" if 3 in wpa else "psk2"
+        return "sae"
+    return "owe" if "owe" in auth else "none"
+
+
+def scan_choices(results: dict[str, Any], radios: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """``{label: network}`` from each radio's scan, strongest first, no hidden ones."""
+    found: dict[str, dict[str, Any]] = {}
+    for radio, rows in results.items():
+        freq = num(radios.get(radio, {}).get("frequency"))
+        band = band_of(freq) if freq is not None else radio
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict) or not txt(row.get("ssid")):
+                continue
+            encryption = scan_encryption(row.get("encryption"))
+            if encryption is None:
+                continue
+            label = f"{row['ssid']} ({band})"
+            signal = num(row.get("signal"))
+            signal = -999 if signal is None else signal
+            if label not in found or signal > found[label]["signal"]:
+                found[label] = {"ssid": row["ssid"], "radio": radio, "band": band,
+                                "encryption": encryption, "signal": signal}
+    return dict(sorted(found.items(), key=lambda kv: -kv[1]["signal"]))
+
+
+def wifi_clients(config: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """External Wi-Fi clients (router in ``sta`` mode); the router allows one per radio."""
+    return {k: v for k, v in config.items() if v.get("mode") == "sta"}
+
+
+def new_network_name(config: dict[str, dict[str, Any]], interfaces: dict[str, dict[str, Any]]) -> str:
+    """A network name nobody uses yet (the router picks the id itself, e.g. ``wan2``)."""
+    used = {item.get("network") for item in config.values()}
+    used |= set(interfaces) | {item.get("name") for item in interfaces.values()}
+    index = 0
+    while f"wifi{index}" in used:
+        index += 1
+    return f"wifi{index}"
+
+
+def join_body(network: dict[str, Any], password: str, network_name: str) -> dict[str, Any]:
+    """New client. Naming its network makes the router create the WAN for it at once."""
+    data: dict[str, Any] = {"enabled": "1", "mode": "sta", "ssid": network["ssid"], "bssid": "",
+                            "encryption": network["encryption"], "device": [network["radio"]],
+                            "network": network_name}
+    if network["encryption"] not in ("none", "owe"):
+        data["key"] = password
+    return data
+
+
+def _plain_ip(value: str | None) -> str | None:
+    return value.split("/")[0] if value else None
+
+
+WPA_CONNECTING = ("AUTHENTICATING", "ASSOCIATING", "ASSOCIATED", "4WAY_HANDSHAKE", "GROUP_HANDSHAKE")
+
+
+def sta_status(wireless: dict[str, dict[str, Any]], client_id: str) -> dict[str, Any]:
+    """Radio status of one client (matched by its config id)."""
+    return next((w for w in wireless.values()
+                 if w.get("mode") == "sta" and str(w.get("id")) == str(client_id)), {})
+
+
+def external_wifi(
+    config: dict[str, dict[str, Any]],
+    wireless: dict[str, dict[str, Any]],
+    interfaces: dict[str, dict[str, Any]],
+    wan_config: dict[str, dict[str, Any]],
+    radios: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """One item per external Wi-Fi: SSID, band, link state, signal, IP and its WAN."""
+    out: dict[str, dict[str, Any]] = {}
+    for cid, item in wifi_clients(config).items():
+        network = txt(item.get("network"))
+        wan = iface_id(wan_config, network) or iface_id(interfaces, network)
+        status = interfaces.get(wan or "", {})
+        radio_status = sta_status(wireless, cid)
+        wpa = txt(radio_status.get("wpa_state"))
+        ip = _plain_ip(first_ipv4(status))
+        up = bool(flag(status.get("up", status.get("is_up"))))
+        if wpa == "COMPLETED" and up and ip:
+            state = "connected"
+        elif wpa == "COMPLETED" or wpa in WPA_CONNECTING:
+            state = "connecting"
+        else:
+            state = "disconnected"
+        radio = first_of(item, "device")
+        freq = num(radios.get(radio or "", {}).get("frequency"))
+        signal = num(radio_status.get("signal"))
+        out[f"{cid}_{network or 'none'}"] = {
+            "id": cid,
+            "ssid": txt(item.get("ssid")) or "",
+            "radio": radio,
+            "band": band_of(freq) if freq is not None else radio,
+            "network": network,
+            "wan": wan,
+            "state": state,
+            "wpa_state": wpa,
+            "signal": signal if signal else None,
+            "ip": ip,
+            "metric": num(wan_config.get(wan or "", {}).get("metric")),
+        }
+    return out
+
+
+def internet_exit(
+    wan_config: dict[str, dict[str, Any]],
+    interfaces: dict[str, dict[str, Any]],
+    external: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Which connection carries the traffic: the active WAN with the lowest metric."""
+    by_wan = {v["wan"]: v for v in external.values() if v.get("wan")}
+    for ident in sorted(wan_config, key=lambda k: _metric(wan_config[k])):
+        item = wan_config[ident]
+        if item.get("proto") == "dhcpv6" or not flag(item.get("enabled", "1")):
+            continue
+        status = interfaces.get(ident, {})
+        if not (flag(status.get("up", status.get("is_up"))) and first_ipv4(status)):
+            continue
+        if ident in by_wan:
+            label = f"Wi-Fi externo ({by_wan[ident]['ssid']})"
+        elif item.get("proto") == "wwan":
+            label = f"SIM {item.get('sim')}" if item.get("sim") else "Datos móviles"
+        else:
+            label = "Cable" if ident == "wan" else ident
+        return {"label": label, "wan": ident, "metric": num(item.get("metric")),
+                "ip": _plain_ip(first_ipv4(status))}
+    return {"label": "Sin conexión", "wan": None, "metric": None, "ip": None}
+
+
+def _metric(item: dict[str, Any]) -> float:
+    value = num(item.get("metric"))
+    return 999 if value is None else value
+
+
+def priority_metrics(
+    config: dict[str, dict[str, Any]], network: str, wifi_first: bool, others: tuple[str, ...] = ()
+) -> dict[str, str]:
+    """New metrics (only those that change): cable, then Wi-Fi and mobile in the chosen order.
+
+    ``others`` are the networks of other external Wi-Fi clients: they go last, not as cable.
+    """
+    order = sorted(config, key=lambda k: _metric(config[k]))
+    mobile = [k for k in order if config[k].get("proto") == "wwan"]
+    spare = [k for k in order if k in others and k != network and k not in mobile]
+    wired = [k for k in order if k != network and k not in mobile and k not in spare]
+    ranked = wired + ([network, *mobile] if wifi_first else [*mobile, network]) + spare
+    return {k: str(i) for i, k in enumerate(ranked, 1)
+            if k in config and num(config[k].get("metric")) != i}
+
+
+def iface_id(config: dict[str, dict[str, Any]], network: str | None) -> str | None:
+    """Id of a network given its id or its name.
+
+    The router names the network of a new Wi-Fi client after the client (``wifi0``)
+    but gives it another id (``wan1``); the client refers to it by name.
+    """
+    if not network:
+        return None
+    if network in config:
+        return network
+    return next((k for k, v in config.items() if v.get("name") == network), None)
+
+
+def wifi_names(config: dict[str, dict[str, Any]], radios: dict[str, dict[str, Any]]) -> None:
+    """Name each access point after its band (2.4G, 5G), numbering repeats."""
+    seen: dict[str, int] = {}
+    for item in config.values():
+        radio = first_of(item, "device")
+        freq = num(radios.get(radio or "", {}).get("frequency"))
+        if freq is None:
+            band = radio or str(item.get("id"))
+        else:
+            band = band_of(freq)
+        if item.get("mode") != "ap":
+            continue
+        seen[band] = seen.get(band, 0) + 1
+        item["name"] = band if seen[band] == 1 else f"{band} {seen[band]}"
 
 
 # --- field helpers used by entity descriptions -----------------------------
@@ -215,7 +435,7 @@ def build_entity_id(domain: str, device: str, feed: str, item_label: str, item_i
 _SENSITIVE_KEY = re.compile(
     r"pass|secret|private|preshared|psk|token|key|auth|serial|imei|imsi|iccid|phone|"
     r"mac|ssid|bssid|lat|lon|hostname|email|user|uuid|endpoint|address|ipaddr|"
-    r"gwaddr|dnsaddrs|dns-server|sms_center|assoclist|url|^ip$", re.I)
+    r"gwaddr|dnsaddrs|dns-server|sms_center|assoclist|url|^ip$|^label$", re.I)
 _MAC = re.compile(r"\b(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\b")
 _IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 _LONGNUM = re.compile(r"\b\d{13,22}\b")

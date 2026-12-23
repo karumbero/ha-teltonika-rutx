@@ -29,8 +29,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import RutxConfigEntry
 from .coordinator import RutxCoordinator
-from .entity import RutxEntity, async_setup_dynamic
-from .parsers import airtime, carrier_aggregation, cell, epoch, first_ipv4, first_of, num, txt
+from .entity import RutxEntity, async_setup_dynamic, async_setup_per_item
+from .parsers import MAIN, airtime, carrier_aggregation, cell, epoch, first_ipv4, first_of, num, txt
 
 DIAG = EntityCategory.DIAGNOSTIC
 
@@ -338,17 +338,44 @@ SENSORS = SENSORS + EXTRA_SENSORS + (
     _bytes("data_usage", "usage_tx_month", "tx_month", state_class=SensorStateClass.MEASUREMENT),
 )
 
+SENSORS = SENSORS + (
+    # Which connection carries the traffic (needs writing allowed: it reads the WAN config).
+    RutxSensorDescription(
+        feed="internet_exit", key="internet_exit", translation_key="internet_exit", icon="mdi:web",
+        value_fn=_t("label"),
+        attrs_fn=lambda i: {"wan": i.get("wan"), "prioridad": i.get("metric"), "ip": i.get("ip")},
+    ),
+)
+
+EXT_WIFI = RutxSensorDescription(feed="wifi_external", key="ext_wifi", translation_key="ext_wifi",
+    icon="mdi:wifi-arrow-left-right", value_fn=lambda i: None)
+WIFI_STATUS = RutxSensorDescription(feed="device", key="wifi_status", translation_key="wifi_status",
+    icon="mdi:wifi-sync", value_fn=lambda i: None)
+
+_EXT_STATES = {
+    "es": {"connected": "Conectado", "connecting": "Conectando", "disconnected": "Sin conexión"},
+    "en": {"connected": "Connected", "connecting": "Connecting", "disconnected": "Not connected"},
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: RutxConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
+    coordinator = entry.runtime_data
     async_setup_dynamic(
-        entry.runtime_data,
+        coordinator,
         async_add_entities,
         SENSORS,
         lambda coord, desc, item_id: RutxSensor(coord, desc, item_id),
         entry.async_on_unload,
     )
+    if coordinator.write_client and (coordinator.data or {}).get("wireless_devices"):
+        async_add_entities([RutxWifiStatusSensor(coordinator, WIFI_STATUS, MAIN)])
+        async_setup_per_item(
+            coordinator, async_add_entities, "wifi_external",
+            lambda coord, key: RutxExternalWifiSensor(coord, EXT_WIFI, key),
+            entry.async_on_unload,
+        )
 
 
 class RutxSensor(RutxEntity, SensorEntity):
@@ -370,3 +397,69 @@ class RutxSensor(RutxEntity, SensorEntity):
         item = self._item
         fn = self.entity_description.attrs_fn
         return fn(item) if (fn and item is not None) else None
+
+
+class RutxExternalWifiSensor(RutxSensor):
+    """One external Wi-Fi the router is a client of: state and details."""
+
+    @property
+    def name(self) -> str:
+        item = self._item or {}
+        base = "Wi-Fi externo" if self.hass.config.language == "es" else "External Wi-Fi"
+        return f"{base} {item.get('ssid', '')} ({item.get('band', '')})"
+
+    @property
+    def native_value(self) -> str | None:
+        item = self._item
+        if item is None:
+            return None
+        states = _EXT_STATES.get(self.hass.config.language, _EXT_STATES["en"])
+        return states.get(item["state"], item["state"])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        item = self._item
+        if item is None:
+            return None
+        exit_wan = (self.coordinator.data or {}).get("internet_exit", {}).get(MAIN, {}).get("wan")
+        return {
+            "ssid": item["ssid"],
+            "banda": item["band"],
+            "senal_dbm": item["signal"],
+            "ip": item["ip"],
+            "wan": item["wan"],
+            "prioridad": item["metric"],
+            "salida_a_internet": bool(item["wan"]) and item["wan"] == exit_wan,
+            "estado_radio": item["wpa_state"],
+        }
+
+
+class RutxWifiStatusSensor(RutxSensor):
+    """What the last connect/disconnect did (connecting takes 1-3 minutes)."""
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self) -> str:
+        status = self.coordinator.wifi_status
+        if self.coordinator.wifi_busy or status.get("state") == "error":
+            return str(status.get("message") or "")[:255]
+        # Otherwise, what the router says now (also right after a restart).
+        es = self.hass.config.language == "es"
+        external = (self.coordinator.data or {}).get("wifi_external", {}).values()
+        up = [v for v in external if v["state"] == "connected"]
+        if up:
+            v = up[0]
+            text = f"Conectado a {v['ssid']} ({v['band']})" if es else f"Connected to {v['ssid']} ({v['band']})"
+            return f"{text} · IP {v['ip']} · {v['signal']} dBm"
+        if any(v["state"] == "connecting" for v in external):
+            return "Conectando…" if es else "Connecting…"
+        return "Desconectado" if es else "Disconnected"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        status = self.coordinator.wifi_status
+        return {"estado": status.get("state"), "ssid": status.get("ssid"),
+                "ocupado": self.coordinator.wifi_busy}

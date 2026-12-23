@@ -105,6 +105,9 @@ SENSORS = {
     "usage_rx_month": ("{item} data received this month", "{item} datos recibidos este mes"),
     "usage_tx_month": ("{item} data sent this month", "{item} datos enviados este mes"),
     "tailscale_ram": ("Tailscale memory", "Memoria de Tailscale"),
+    "internet_exit": ("Internet exit", "Salida a internet"),
+    "ext_wifi": ("External Wi-Fi {item}", "Wi-Fi externo {item}"),
+    "wifi_status": ("External Wi-Fi: status", "Wi-Fi externo: estado"),
 }
 BINARY = {
     "modem_connected": ("{item} connected", "{item} conectado"),
@@ -120,6 +123,24 @@ BINARY = {
     "data_limit_enabled": ("{item} data limit enabled", "{item} límite de datos habilitado"),
 }
 TRACKER = {"gps_location": ("Location", "Ubicación")}
+
+# Only with writing allowed
+SWITCH = {
+    "wifi_enabled": ("Wi-Fi {item}", "Wi-Fi {item}"),
+    "mobile_data": ("Mobile data", "Datos móviles"),
+}
+BUTTON = {
+    "modem_switch_sim": ("Switch SIM", "Cambiar de SIM"),
+    "wifi_scan": ("Scan Wi-Fi networks", "Buscar redes Wi-Fi"),
+    "wifi_connect": ("Connect to external Wi-Fi", "Conectar al Wi-Fi externo"),
+    "ext_wifi_disconnect": ("{item}", "{item}"),
+}
+SELECT = {
+    "wifi_networks": ("Networks found", "Redes encontradas"),
+}
+TEXT = {
+    "wifi_password": ("External Wi-Fi password", "Contraseña del Wi-Fi externo"),
+}
 
 UI = {
     "en": {
@@ -140,7 +161,7 @@ UI = {
             "abort": {"already_configured": "This router is already configured",
                       "reauth_successful": "Re-authentication successful"},
         },
-        "options": {"step": {"init": {"title": "Options", "data": {"scan_interval": "Update interval (seconds)"}}}},
+        "options": {"step": {"init": {"title": "Options", "data": {"scan_interval": "Update interval (seconds)", "allow_write": "Allow writing (controls)"}}, "write": {"title": "User with write permission", "data": {"write_username": "Username", "write_password": "Password (blank: keep the current one)"}}}, "error": {"cannot_connect": "Cannot connect to the router", "invalid_auth": "Invalid username or password"}},
     },
     "es": {
         "config": {
@@ -160,13 +181,14 @@ UI = {
             "abort": {"already_configured": "Este router ya está configurado",
                       "reauth_successful": "Reautenticación correcta"},
         },
-        "options": {"step": {"init": {"title": "Opciones", "data": {"scan_interval": "Intervalo de actualización (segundos)"}}}},
+        "options": {"step": {"init": {"title": "Opciones", "data": {"scan_interval": "Intervalo de actualización (segundos)", "allow_write": "Permitir escritura (controles)"}}, "write": {"title": "Usuario con permiso de escritura", "data": {"write_username": "Usuario", "write_password": "Contraseña (en blanco: conservar la actual)"}}}, "error": {"cannot_connect": "No se puede conectar con el router", "invalid_auth": "Usuario o contraseña no válidos"}},
     },
 }
 
 def build(idx, lang):
     pick = lambda t: {k: {"name": v[idx]} for k, v in t.items()}
-    return {**UI[lang], "entity": {"sensor": pick(SENSORS), "binary_sensor": pick(BINARY), "device_tracker": pick(TRACKER)}}
+    return {**UI[lang], "entity": {"sensor": pick(SENSORS), "binary_sensor": pick(BINARY), "device_tracker": pick(TRACKER),
+                                    "switch": pick(SWITCH), "button": pick(BUTTON), "select": pick(SELECT), "text": pick(TEXT)}}
 
 def write(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

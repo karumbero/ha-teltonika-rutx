@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -17,9 +18,41 @@ from .api import (
     RutxClient,
     RutxConnectionError,
     RutxEndpointError,
+    RutxError,
 )
-from .const import DATA_USAGE_PATH, DATA_USAGE_PERIODS, DEVICE_PATH, DOMAIN, FEEDS, UNAVAILABLE_STATUSES
-from .parsers import MAIN, nested, normalize, num, txt, usage_totals
+from .const import (
+    DATA_USAGE_PATH,
+    DATA_USAGE_PERIODS,
+    DEVICE_PATH,
+    DOMAIN,
+    FEEDS,
+    MOBILE_SET_PATH,
+    SCAN_BUSY_CODES,
+    UNAVAILABLE_STATUSES,
+    WIFI_ADD_PATH,
+    WIFI_SCAN_PATH,
+    WIFI_CONNECT_TIMEOUT,
+    WIFI_SET_PATH,
+    WIFI_WEAK_SIGNAL,
+    WRITE_FEEDS,
+)
+from .parsers import (
+    MAIN,
+    mobile_data,
+    nested,
+    normalize,
+    num,
+    external_wifi,
+    iface_id,
+    internet_exit,
+    join_body,
+    new_network_name,
+    priority_metrics,
+    scan_choices,
+    txt,
+    usage_totals,
+    wifi_names,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,6 +68,7 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
         entry: ConfigEntry,
         client: RutxClient,
         scan_interval: int,
+        write_client: RutxClient | None = None,
     ) -> None:
         super().__init__(
             hass,
@@ -44,9 +78,17 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
             update_interval=timedelta(seconds=scan_interval),
         )
         self.client = client
+        self.write_client = write_client
+        self.feeds = {**FEEDS, **WRITE_FEEDS} if write_client else FEEDS
         self.device: dict[str, Any] = {}
         self.unavailable_feeds: dict[str, str] = {}
         self.last_errors: dict[str, str] = {}
+        # External Wi-Fi: kept in memory only, never in states or on disk.
+        self.wifi_networks: dict[str, dict[str, Any]] = {}
+        self.wifi_choice: str | None = None
+        self.wifi_password = ""
+        self.wifi_status: dict[str, Any] = {"state": "idle", "message": "", "ssid": None}
+        self._wifi_task: asyncio.Task[None] | None = None
 
     async def async_load_device(self) -> None:
         """Fetch static device info once (model, firmware, serial)."""
@@ -79,7 +121,7 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
         data["device"] = normalize("device", self._device_summary())
         got_any = False
 
-        for feed, path in FEEDS.items():
+        for feed, path in self.feeds.items():
             if feed in self.unavailable_feeds:
                 continue
             try:
@@ -100,6 +142,17 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
             self.last_errors.pop(feed, None)
             data[feed] = normalize(feed, raw)
             got_any = True
+
+        if self.write_client:
+            wifi_names(data.get("wifi_config", {}), data.get("wireless_devices", {}))
+            data["mobile_data"] = mobile_data(data.get("mobile_config", {}), data.get("modems", {}))
+            data["wifi_external"] = external_wifi(
+                data.get("wifi_config", {}), data.get("wireless", {}), data.get("interfaces", {}),
+                data.get("mobile_config", {}), data.get("wireless_devices", {}),
+            )
+            data["internet_exit"] = {MAIN: internet_exit(
+                data.get("mobile_config", {}), data.get("interfaces", {}), data["wifi_external"]
+            )}
 
         if "modems" in data:
             usage = await self._async_data_usage(data["modems"])
@@ -142,6 +195,194 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
                 if any(k.startswith("rx_") for k in item):
                     out[f"{modem_id}_sim{sim}"] = item
         return out
+
+    async def async_wifi_scan(self) -> None:
+        """Look for networks on every radio (the router's own Wi-Fi may blink)."""
+        assert self.write_client is not None
+        if self.wifi_in_use or self.wifi_busy:
+            raise HomeAssistantError("There is an external Wi-Fi already: disconnect it first")
+        radios = (self.data or {}).get("wireless_devices", {})
+        results: dict[str, Any] = {}
+        error: RutxError | None = None
+        for radio in radios:
+            for _ in range(5):
+                try:
+                    results[radio] = await self.write_client.write(
+                        "POST", WIFI_SCAN_PATH, {"device": radio}, timeout=40
+                    )
+                    break
+                except RutxEndpointError as err:
+                    error = err
+                    if err.code not in SCAN_BUSY_CODES:
+                        break
+                    await asyncio.sleep(5)
+                except RutxError as err:
+                    error = err
+                    break
+        if not results:
+            raise HomeAssistantError(f"The router could not scan: {error}")
+        self.wifi_networks = scan_choices(results, radios)
+        if self.wifi_choice not in self.wifi_networks:
+            self.wifi_choice = None
+        self.async_update_listeners()
+
+    # --- External Wi-Fi ---------------------------------------------------------
+    # What the router does (RutOS 7.26, checked on a RUTX11):
+    # * one client per radio at most (a second one is refused);
+    # * a client created with a network name gets its WAN at once, named so but
+    #   with an id of the router's choice (``wan1``, ``wan2``...), last in priority;
+    # * deleting the client deletes its WAN (and its failover row) too;
+    # * adding or removing a client restarts that radio: the router's own Wi-Fi
+    #   on that band drops for ~20-25 s.
+    # The SIMs' failover is never touched (turning its ping on cut the internet).
+
+    def _set_wifi_status(self, state: str, message: str, ssid: str | None = None) -> None:
+        self.wifi_status = {"state": state, "message": message, "ssid": ssid}
+        self.async_update_listeners()
+
+    @property
+    def wifi_in_use(self) -> bool:
+        """An external Wi-Fi is set on the router: disconnect it before another scan/connect."""
+        return bool((self.data or {}).get("wifi_external"))
+
+    @property
+    def wifi_busy(self) -> bool:
+        return self._wifi_task is not None and not self._wifi_task.done()
+
+    async def async_wifi_connect(self) -> None:
+        """Check the input and start connecting in the background (takes 1-3 min)."""
+        assert self.write_client is not None
+        if self.wifi_busy:
+            raise HomeAssistantError("Already connecting or disconnecting, wait for it to finish")
+        if self.wifi_in_use:
+            raise HomeAssistantError("There is an external Wi-Fi already: disconnect it first")
+        network = self.wifi_networks.get(self.wifi_choice or "")
+        if network is None:
+            raise HomeAssistantError("Scan and choose a network first")
+        password = self.wifi_password
+        if network["encryption"] not in ("none", "owe") and len(password) < 8:
+            raise HomeAssistantError("Type the network password (at least 8 characters)")
+        self.wifi_password = ""
+        self._wifi_task = self.config_entry.async_create_background_task(
+            self.hass, self._async_wifi_join(network, password), "teltonika_rutx_wifi_connect"
+        )
+
+    async def _async_get(self, path: str) -> Any:
+        """Read, retrying while the router reloads its network."""
+        for attempt in range(6):
+            try:
+                return await self.client.get(path)
+            except RutxConnectionError:
+                if attempt == 5:
+                    raise
+                await asyncio.sleep(5)
+        return None
+
+    async def _async_external(self) -> dict[str, dict[str, Any]]:
+        """Fresh state of every external Wi-Fi, straight from the router."""
+        return external_wifi(
+            normalize("wifi_config", await self._async_get(WRITE_FEEDS["wifi_config"])),
+            normalize("wireless", await self._async_get(FEEDS["wireless"])),
+            normalize("interfaces", await self._async_get(FEEDS["interfaces"])),
+            normalize("mobile_config", await self._async_get(WRITE_FEEDS["mobile_config"])),
+            (self.data or {}).get("wireless_devices", {}),
+        )
+
+    async def _async_delete_client(self, item: dict[str, Any]) -> None:
+        """Delete one client and check its WAN went with it (delete the WAN if not)."""
+        assert self.write_client is not None
+        try:
+            await self.write_client.write("DELETE", WIFI_SET_PATH.format(item=item["id"]), timeout=40)
+        except RutxEndpointError as err:
+            if err.status != 404:
+                raise
+        for _ in range(12):
+            await asyncio.sleep(5)
+            wans = normalize("mobile_config", await self._async_get(WRITE_FEEDS["mobile_config"]))
+            if not item.get("network") or iface_id(wans, item["network"]) is None:
+                return
+        wan = iface_id(wans, item["network"])
+        if wan and wan not in ("lan", "wan", "wan6") and wans.get(wan, {}).get("proto") != "wwan":
+            await self.write_client.write("DELETE", MOBILE_SET_PATH.format(item=wan), timeout=40)
+
+    async def _async_wifi_join(self, network: dict[str, Any], password: str) -> None:
+        assert self.write_client is not None
+        ssid = network["ssid"]
+        label = f"{ssid} ({network.get('band') or network['radio']})"
+        try:
+            # 1. Only one external Wi-Fi at a time: remove the ones there are.
+            for item in (await self._async_external()).values():
+                self._set_wifi_status("connecting", f"Quitando {item['ssid']}…", ssid)
+                await self._async_delete_client(item)
+            # 2. Add the client with its own network (the router makes the WAN).
+            self._set_wifi_status("connecting", f"Conectando a {label}…", ssid)
+            wifi_config = normalize("wifi_config", await self._async_get(WRITE_FEEDS["wifi_config"]))
+            wans = normalize("mobile_config", await self._async_get(WRITE_FEEDS["mobile_config"]))
+            name = new_network_name(wifi_config, wans)
+            created = await self.write_client.write(
+                "POST", WIFI_ADD_PATH, join_body(network, password, name), timeout=40
+            )
+            client_id = str((created or {}).get("id") or "")
+            # 3. Wait until it is really connected: associated, WAN up, with an IP.
+            item: dict[str, Any] = {}
+            seen: set[str] = set()
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + WIFI_CONNECT_TIMEOUT
+            while loop.time() < deadline:
+                await asyncio.sleep(5)
+                found = await self._async_external()
+                item = next((v for v in found.values()
+                             if v["id"] == client_id or v.get("network") == name), {})
+                if item.get("wpa_state"):
+                    seen.add(item["wpa_state"])
+                if item.get("state") == "connected":
+                    break
+            else:
+                if item:
+                    await self._async_delete_client(item)
+                if seen & {"4WAY_HANDSHAKE", "GROUP_HANDSHAKE"}:
+                    why = "¿contraseña incorrecta?"
+                elif seen & {"ASSOCIATING", "ASSOCIATED", "AUTHENTICATING"}:
+                    why = "la red no acepta la conexión o la señal es muy débil"
+                else:
+                    why = "no encuentra la red (fuera de alcance)"
+                self._set_wifi_status("error", f"No se ha podido conectar a {label}: {why}", ssid)
+                return
+            # 4. Connected: its WAN goes right after the cable, before the SIMs.
+            wans = normalize("mobile_config", await self._async_get(WRITE_FEEDS["mobile_config"]))
+            for iface, metric in priority_metrics(wans, item["wan"], True).items():
+                await self.write_client.write(
+                    "PUT", MOBILE_SET_PATH.format(item=iface), {"metric": metric}, timeout=40
+                )
+            weak = item.get("signal") is not None and item["signal"] < WIFI_WEAK_SIGNAL
+            note = " · señal débil, irá lenta" if weak else ""
+            self._set_wifi_status(
+                "connected",
+                f"Conectado a {label} · IP {item.get('ip')} · {item.get('signal')} dBm{note}",
+                ssid,
+            )
+        except (RutxError, HomeAssistantError) as err:
+            _LOGGER.warning("External Wi-Fi %s: %s", ssid, err)
+            self._set_wifi_status("error", f"Error con {label}: {err}", ssid)
+        finally:
+            await self.async_request_refresh()
+
+    async def async_wifi_disconnect(self, key: str) -> None:
+        """Delete one external Wi-Fi (and its WAN), like Delete on the router's SSID."""
+        assert self.write_client is not None
+        if self.wifi_busy:
+            raise HomeAssistantError("Already connecting or disconnecting, wait for it to finish")
+        item = (self.data or {}).get("wifi_external", {}).get(key)
+        if item is None:
+            raise HomeAssistantError("That external Wi-Fi is no longer on the router")
+        self._set_wifi_status("connecting", f"Desconectando {item['ssid']}…", item["ssid"])
+        try:
+            await self._async_delete_client(item)
+        except RutxError as err:
+            self._set_wifi_status("error", f"No se ha podido quitar {item['ssid']}: {err}", item["ssid"])
+            raise HomeAssistantError(f"The router rejected the change: {err}") from err
+        self._set_wifi_status("disconnected", "Desconectado", item["ssid"])
+        await self.async_request_refresh()
 
     def _device_summary(self) -> dict[str, Any]:
         static = self.device.get("static") if isinstance(self.device, dict) else None

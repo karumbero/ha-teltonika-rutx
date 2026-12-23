@@ -1,9 +1,10 @@
 # Teltonika RUTX (unofficial) — Home Assistant
 
-Read-only integration that exposes as much as the RutOS web API offers
+Integration that exposes as much as the RutOS web API offers
 (roughly what Modbus/SNMP/MQTT give, without configuring any of them).
+Read-only by default; a few controls can be enabled with a second user.
 
-**Status: 0.3.1, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
+**Status: 0.6.0, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
 Other models/firmwares are expected to work (every data group is optional) but are untested.
 Not affiliated with Teltonika. Provided "as is", without warranty; use at your own risk.
 
@@ -29,10 +30,25 @@ Tested with Home Assistant 2026.12.0.
 
 Entity ids follow one scheme: `<domain>.<device>_<item>_<what>` (e.g. `sensor.rutx11_mull_bcn_rx_bytes`). Entities that are noisy or personal are disabled by default; enable them from the entity page.
 
+## Optional controls (off by default)
+Turn on *Allow writing* in the integration's options (gear icon) and give a **second** router user
+with write permission. This adds:
+- **Switch SIM** (routers with more than one SIM slot) and **mobile data** on/off for the SIM in use.
+- **Wi-Fi** on/off for each access point.
+- **External Wi-Fi**: scan, choose a network, type its password, connect and disconnect, plus its
+  status and which connection carries the traffic (*Internet exit*).
+
+Good to know about the external Wi-Fi:
+- Connecting takes 1-3 minutes. If it fails, what was created is removed.
+- Connecting or disconnecting restarts that radio: the router's own Wi-Fi on that band drops for about 25 s.
+- Once connected it goes before the SIMs in priority. The failover settings are never changed, so if the
+  external Wi-Fi has no internet, traffic does not move to the SIM by itself: disconnect it.
+- Status messages are only in Spanish for now.
+
 ## Security: use a read-only user
 **We strongly recommend connecting with a dedicated read-only user, never with `admin`/`root`.**
-This integration only reads data (it logs in and sends `GET` requests), so it needs no write
-permissions. A read-only user means that a bug, a misconfiguration or a leaked Home Assistant
+Unless you allow writing, this integration only reads data (it logs in and sends `GET` requests),
+so it needs no write permissions. A read-only user means that a bug, a misconfiguration or a leaked Home Assistant
 backup cannot change or break your router. The credentials are stored in Home Assistant's
 configuration, so give them as little power as possible.
 In RutOS: *System > Administration > Users*, create a user in a read-only group.
@@ -60,5 +76,5 @@ personal data (serials, MACs, IMEI, IPs, coordinates, SSIDs) already stripped. A
 This is an independent community project, **not affiliated with or endorsed by Teltonika**.
 "Teltonika" and "RutOS" are trademarks of their respective owners. The software is provided
 "as is", without warranty of any kind (see [LICENSE](LICENSE)). The integration is read-only
-(it logs in and sends `GET` requests only), but you use it at your own risk and you are
+unless you allow writing, but you use it at your own risk and you are
 responsible for your router and its configuration.
