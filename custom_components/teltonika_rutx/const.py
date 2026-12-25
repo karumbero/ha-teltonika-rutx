@@ -58,3 +58,6 @@ WIFI_ADD_PATH = "wireless/interfaces/config"  # POST a client; with "network" th
 WIFI_CONNECT_TIMEOUT = 180  # seconds to wait for an external Wi-Fi to get an IP
 WIFI_WEAK_SIGNAL = -80  # dBm: below this the link will be slow
 SCAN_BUSY_CODES = (6, 8)
+WIREGUARD_PEERS_PATH = "wireguard/{item}/peers/config"
+WIREGUARD_SET_PATH = "wireguard/config/{item}"  # PUT {"enabled": "0"|"1"}
+VPN_CONNECT_TIMEOUT = 60  # seconds for the VPN to answer before it is turned off again

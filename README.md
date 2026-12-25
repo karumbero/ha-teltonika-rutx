@@ -4,7 +4,7 @@ Integration that exposes as much as the RutOS web API offers
 (roughly what Modbus/SNMP/MQTT give, without configuring any of them).
 Read-only by default; a few controls can be enabled with a second user.
 
-**Status: 0.6.0, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
+**Status: 0.7.0, early.** Only verified on a RUTX11 with `RUTX_R_00.07.26.4`.
 Other models/firmwares are expected to work (every data group is optional) but are untested.
 Not affiliated with Teltonika. Provided "as is", without warranty; use at your own risk.
 
@@ -24,7 +24,7 @@ Tested with Home Assistant 2026.12.0.
 - **Wi-Fi**: clients, channel, airtime utilisation, running.
 - **GPS**: location (device tracker), satellites, speed, altitude, accuracy.
 - **I/O**: digital input/output state. **Tailscale**: running, peers. **DHCP**: client count.
-- **WireGuard**: whether each instance is enabled (switches planned for a later version).
+- **WireGuard**: whether each instance is enabled (see *Optional controls* to choose one as VPN).
 - **Mobile data usage per SIM**: received/sent today, this week and this month (as the router's *Mobile Usage* page shows).
 - **Identity**: hostname, device name, serial, MAC, CPU, build date. **Radios**: band, channel, frequency, TX power. **GPS**: latitude, longitude, UTC time. **Router time**, memory totals, hotspot and data-limit flags.
 
@@ -35,6 +35,9 @@ Turn on *Allow writing* in the integration's options (gear icon) and give a **se
 with write permission. This adds:
 - **Switch SIM** (routers with more than one SIM slot) and **mobile data** on/off for the SIM in use.
 - **Wi-Fi** on/off for each access point.
+- **VPN**: choose which WireGuard tunnel takes the traffic, or none. Only tunnels already set up on the
+  router with a peer that routes `0.0.0.0/0` are listed; one at a time. If the VPN does not answer in 60 s
+  it is turned off again and you get a notification; choosing another option cancels the wait.
 - **External Wi-Fi**: scan, choose a network, type its password, connect and disconnect, plus its
   status and which connection carries the traffic (*Internet exit*).
 
