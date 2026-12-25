@@ -136,6 +136,7 @@ BUTTON = {
     "ext_wifi_disconnect": ("{item}", "{item}"),
 }
 SELECT = {
+    "vpn": ("VPN", "VPN"),
     "wifi_networks": ("Networks found", "Redes encontradas"),
 }
 TEXT = {
@@ -185,10 +186,16 @@ UI = {
     },
 }
 
+# Names of fixed options: (platform, key) -> {option: (en, es)}
+STATES = {("select", "vpn"): {"off": ("Disconnected", "Desconectada")}}
+
 def build(idx, lang):
     pick = lambda t: {k: {"name": v[idx]} for k, v in t.items()}
-    return {**UI[lang], "entity": {"sensor": pick(SENSORS), "binary_sensor": pick(BINARY), "device_tracker": pick(TRACKER),
-                                    "switch": pick(SWITCH), "button": pick(BUTTON), "select": pick(SELECT), "text": pick(TEXT)}}
+    entity = {"sensor": pick(SENSORS), "binary_sensor": pick(BINARY), "device_tracker": pick(TRACKER),
+                                    "switch": pick(SWITCH), "button": pick(BUTTON), "select": pick(SELECT), "text": pick(TEXT)}
+    for (platform, key), states in STATES.items():
+        entity[platform][key]["state"] = {k: v[idx] for k, v in states.items()}
+    return {**UI[lang], "entity": entity}
 
 def write(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

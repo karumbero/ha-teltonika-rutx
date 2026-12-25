@@ -425,6 +425,12 @@
       }
     },
     "select": {
+      "vpn": {
+        "name": "VPN",
+        "state": {
+          "off": "Disconnected"
+        }
+      },
       "wifi_networks": {
         "name": "Networks found"
       }

@@ -8,6 +8,7 @@ created generically; singletons use the id ``main``.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from typing import Any
 
@@ -109,6 +110,27 @@ def normalize(feed: str, data: Any) -> dict[str, dict[str, Any]]:
         return {MAIN: data} if isinstance(data, dict) and data else {}
     # usage, gps, device...: a single dict
     return {MAIN: data} if isinstance(data, dict) and data else {}
+
+
+def routes_everything(peers: Any) -> bool:
+    """True if a WireGuard peer takes all the traffic (a VPN way out, not a server or a site link)."""
+    for peer in peers if isinstance(peers, list) else []:
+        if not isinstance(peer, dict) or not flag(peer.get("route_allowed_ips")):
+            continue
+        allowed = peer.get("allowed_ips")
+        if "0.0.0.0/0" in (allowed if isinstance(allowed, list) else [allowed]):
+            return True
+    return False
+
+
+def vpn_active(config: dict[str, dict[str, Any]], tunnels: Iterable[str]) -> list[str]:
+    """The VPN tunnels that are enabled now."""
+    return [k for k in tunnels if flag(config.get(k, {}).get("enabled"))]
+
+
+def vpn_answers(interfaces: dict[str, dict[str, Any]], tunnel: str) -> bool:
+    """WireGuard is "up" even with no server: only received bytes prove that it answers."""
+    return (num(interfaces.get(tunnel, {}).get("rx_bytes")) or 0) > 0
 
 
 def mobile_data(config: dict[str, dict[str, Any]], modems: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:

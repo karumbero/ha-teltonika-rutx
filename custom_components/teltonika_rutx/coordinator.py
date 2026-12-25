@@ -7,6 +7,7 @@ import logging
 from datetime import timedelta
 from typing import Any
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
@@ -29,11 +30,14 @@ from .const import (
     MOBILE_SET_PATH,
     SCAN_BUSY_CODES,
     UNAVAILABLE_STATUSES,
+    VPN_CONNECT_TIMEOUT,
     WIFI_ADD_PATH,
     WIFI_SCAN_PATH,
     WIFI_CONNECT_TIMEOUT,
     WIFI_SET_PATH,
     WIFI_WEAK_SIGNAL,
+    WIREGUARD_PEERS_PATH,
+    WIREGUARD_SET_PATH,
     WRITE_FEEDS,
 )
 from .parsers import (
@@ -48,9 +52,12 @@ from .parsers import (
     join_body,
     new_network_name,
     priority_metrics,
+    routes_everything,
     scan_choices,
     txt,
     usage_totals,
+    vpn_active,
+    vpn_answers,
     wifi_names,
 )
 
@@ -89,6 +96,12 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
         self.wifi_password = ""
         self.wifi_status: dict[str, Any] = {"state": "idle", "message": "", "ssid": None}
         self._wifi_task: asyncio.Task[None] | None = None
+        # WireGuard tunnels that take all the traffic: {instance: is it one?}.
+        self._vpn_known: dict[str, bool] = {}
+        self._vpn_failed = False  # the last attempt got no answer or was rejected
+        self._vpn_task: asyncio.Task[None] | None = None
+        self._vpn_lock = asyncio.Lock()
+        self._vpn_checked: str | None = None  # tunnel seen answering; the poll may lag behind
 
     async def async_load_device(self) -> None:
         """Fetch static device info once (model, firmware, serial)."""
@@ -144,6 +157,7 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
             got_any = True
 
         if self.write_client:
+            await self._async_find_vpns(data.get("wireguard", {}))
             wifi_names(data.get("wifi_config", {}), data.get("wireless_devices", {}))
             data["mobile_data"] = mobile_data(data.get("mobile_config", {}), data.get("modems", {}))
             data["wifi_external"] = external_wifi(
@@ -225,6 +239,128 @@ class RutxCoordinator(DataUpdateCoordinator[dict[str, dict[str, dict[str, Any]]]
         if self.wifi_choice not in self.wifi_networks:
             self.wifi_choice = None
         self.async_update_listeners()
+
+    # --- WireGuard VPN ----------------------------------------------------------
+    # Only one tunnel at a time: they take all the traffic and may share the port.
+
+    async def _async_find_vpns(self, config: dict[str, dict[str, Any]]) -> None:
+        """Ask once per instance whether it takes all the traffic."""
+        for ident in config:
+            if ident in self._vpn_known:
+                continue
+            try:
+                peers = await self.client.get(WIREGUARD_PEERS_PATH.format(item=ident))
+            except RutxAuthError as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except RutxConnectionError as err:
+                raise UpdateFailed(f"Cannot reach router: {err}") from err
+            except RutxEndpointError as err:
+                _LOGGER.debug("WireGuard peers of %s not available: %s", ident, err)
+                peers = None
+            self._vpn_known[ident] = routes_everything(peers)
+
+    @property
+    def vpn_tunnels(self) -> list[str]:
+        return [k for k in (self.data or {}).get("wireguard", {}) if self._vpn_known.get(k)]
+
+    @property
+    def vpn_current(self) -> str | None:
+        """The tunnel enabled on the router, also if it was changed there."""
+        return next(iter(vpn_active((self.data or {}).get("wireguard", {}), self.vpn_tunnels)), None)
+
+    @property
+    def vpn_busy(self) -> bool:
+        return self._vpn_task is not None and not self._vpn_task.done()
+
+    @property
+    def vpn_status(self) -> str:
+        """idle, connecting, connected or error, from what the router says now."""
+        if self.vpn_busy:
+            return "connecting"
+        current = self.vpn_current
+        if current is None:
+            return "error" if self._vpn_failed else "idle"
+        if current == self._vpn_checked or vpn_answers((self.data or {}).get("interfaces", {}), current):
+            return "connected"
+        return "error"
+
+    async def async_vpn_select(self, tunnel: str | None) -> None:
+        """Turn on one tunnel (and the others off), or all off with ``None``."""
+        async with self._vpn_lock:
+            # A new choice replaces the one still connecting: never make the user wait for it.
+            if self._vpn_task is not None and not self._vpn_task.done():
+                self._vpn_task.cancel()
+                await asyncio.wait([self._vpn_task])
+            await self._async_vpn_apply(tunnel)
+
+    async def _async_vpn_apply(self, tunnel: str | None) -> None:
+        assert self.write_client is not None
+        self._vpn_failed = False
+        self._vpn_checked = None
+        try:
+            was_on = await self._async_vpn_off(except_for=tunnel)
+            if tunnel is None:
+                return
+            if tunnel not in was_on:
+                await self.write_client.write(
+                    "PUT", WIREGUARD_SET_PATH.format(item=tunnel), {"enabled": "1"}, timeout=40
+                )
+            self._vpn_task = self.config_entry.async_create_background_task(
+                self.hass, self._async_vpn_check(tunnel), "teltonika_rutx_vpn_check"
+            )
+        except RutxError as err:
+            self._vpn_failed = True
+            raise HomeAssistantError(f"The router rejected the change: {err}") from err
+        finally:
+            await self.async_request_refresh()
+
+    async def _async_vpn_off(self, except_for: str | None = None) -> list[str]:
+        """Turn off the tunnels that are on (asking the router, not the last poll); return them."""
+        assert self.write_client is not None
+        config = normalize("wireguard", await self._async_get(FEEDS["wireguard"]))
+        active = vpn_active(config, self.vpn_tunnels)
+        for ident in active:
+            if ident != except_for:
+                await self.write_client.write(
+                    "PUT", WIREGUARD_SET_PATH.format(item=ident), {"enabled": "0"}, timeout=40
+                )
+        return active
+
+    async def _async_vpn_check(self, tunnel: str) -> None:
+        """Without an answer from the VPN there is no internet: turn it off and say so."""
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + VPN_CONNECT_TIMEOUT
+        while loop.time() < deadline:
+            await asyncio.sleep(5)
+            try:
+                interfaces = normalize("interfaces", await self.client.get(FEEDS["interfaces"]))
+            except RutxError as err:
+                _LOGGER.debug("VPN check, router not answering yet: %s", err)
+                continue
+            if vpn_answers(interfaces, tunnel):
+                self._vpn_checked = tunnel
+                await self.async_request_refresh()
+                return
+        self._vpn_failed = True
+        off = False
+        for _ in range(5):
+            try:
+                await self._async_vpn_off()
+                off = True
+                break
+            except RutxError as err:
+                _LOGGER.warning("Could not turn off the VPN %s: %s", tunnel, err)
+                await asyncio.sleep(10)
+        es = self.hass.config.language == "es"
+        if off:
+            message = (f"{tunnel} no ha respondido en {VPN_CONNECT_TIMEOUT} s y se ha apagado." if es
+                       else f"{tunnel} did not answer in {VPN_CONNECT_TIMEOUT} s and was turned off.")
+        else:
+            message = (f"{tunnel} no responde y no se ha podido apagar: apágalo en el router." if es
+                       else f"{tunnel} does not answer and could not be turned off: do it on the router.")
+        _LOGGER.warning("VPN: %s", message)
+        persistent_notification.async_create(self.hass, message, "VPN", f"{DOMAIN}_vpn")
+        await self.async_request_refresh()
 
     # --- External Wi-Fi ---------------------------------------------------------
     # What the router does (RutOS 7.26, checked on a RUTX11):

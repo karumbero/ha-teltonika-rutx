@@ -41,6 +41,19 @@ def test_interfaces_skip_loopback_and_down_wg():
     assert i["Mull_BCN"]["up"] is True and i["Mull_OSL"].get("up") is None  # down => sin campo
 
 
+def test_vpn():
+    peer = {"allowed_ips": ["0.0.0.0/0"], "route_allowed_ips": "1"}
+    assert P.routes_everything([peer])
+    assert not P.routes_everything([{**peer, "route_allowed_ips": "0"}])
+    assert not P.routes_everything([{**peer, "allowed_ips": ["10.0.0.0/24"]}])
+    assert not P.routes_everything(None) and not P.routes_everything([])
+    config = P.normalize("wireguard", feed("wireguard__config.json"))
+    assert P.vpn_active(config, ["Mull_BCN", "Mull_OSL"]) == ["Mull_BCN"]
+    assert P.vpn_active(config, []) == []
+    assert P.vpn_answers({"a": {"rx_bytes": "92"}}, "a")
+    assert not P.vpn_answers({"a": {"rx_bytes": 0}}, "a") and not P.vpn_answers({}, "a")
+
+
 def test_singletons_and_lists():
     assert P.MAIN in P.normalize("usage", feed("system__device__usage__status.json"))
     assert P.normalize("dhcp", feed("dhcp__leases__ipv4__status.json"))[P.MAIN]["count"] == 4
